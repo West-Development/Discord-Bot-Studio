@@ -1,0 +1,130 @@
+{
+  "id": "lockdown_commands",
+  "slug": "lockdown",
+  "name": "lockdown",
+  "description": "Lock down a text or voice channel",
+  "kind": "command",
+  "category": "commands",
+  "tags": [
+    "Developer"
+  ],
+  "actions": [
+    {
+      "type": "role_permission",
+      "label": "Role Permission",
+      "data": {
+        "roleIds": "",
+        "errorMsg": "Permission Denied you need {role} to use this command",
+        "": ""
+      },
+      "summary": "roleIds: | errorMsg: Permission Denied you need {role} to us"
+    },
+    {
+      "type": "slash_command",
+      "label": "Slash Command",
+      "data": {
+        "triggerName": "lockdown",
+        "description": "Lock down a text or voice channel"
+      },
+      "summary": "triggerName: lockdown | description: Lock down a text or voice channel"
+    },
+    {
+      "type": "channel_argument",
+      "label": "Channel Argument",
+      "data": {
+        "optionName": "channel ",
+        "description": "Select the channel to lock",
+        "required": true
+      },
+      "summary": "optionName: channel  | description: Select the channel to lock | required: true"
+    },
+    {
+      "type": "number_argument",
+      "label": "Number Argument",
+      "data": {
+        "optionName": "minutes ",
+        "description": "Auto-unlock timer in minutes (leave blank to stay locked)",
+        "required": true
+      },
+      "summary": "optionName: minutes  | description: Auto-unlock timer in minutes (leave blank to"
+    },
+    {
+      "type": "text_argument",
+      "label": "Text Argument",
+      "data": {
+        "optionName": "reason ",
+        "description": "Reason for lockdown",
+        "required": true,
+        "choices": ""
+      },
+      "summary": "optionName: reason  | description: Reason for lockdown | required: true"
+    },
+    {
+      "type": "lock_channel",
+      "label": "Lockdown Channel / Voice",
+      "data": {
+        "channelId": "{channel}",
+        "minutes": 0,
+        "reason": "{reason}"
+      },
+      "summary": "channelId: {channel} | minutes: 0 | reason: {reason}"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "🔒 Channel Locked",
+        "url": ""
+      },
+      "summary": "title: 🔒 Channel Locked"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "<#{channel}> has been locked down by {author}.",
+        "ephemeral": false
+      },
+      "summary": "message: <#{channel}> has been locked down by {author}."
+    },
+    {
+      "type": "embed_banner",
+      "label": "Embed Banner (Bottom Large Image)",
+      "data": {
+        "image": ""
+      },
+      "summary": "image: "
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    }
+  ],
+  "owned": true,
+  "libraryId": "lockdown"
+}

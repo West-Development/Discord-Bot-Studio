@@ -6,51 +6,97 @@
     <title>Discord Bot Studio</title>
 </head>
 <body>
-    <header class="toolbar">
-        <div class="toolbar-left" style="display:flex;align-items:center;">
-            <button id="back-to-menu-btn" title="Back to Main Menu" style="margin-right: 8px; padding: 5px 10px; font-weight: 700;">←</button>
-            <select id="bot-selector" class="form-control" style="width: 200px;">
-                <option value="">Select Bot</option>
-            </select>
-            <button id="create-bot-btn" class="btn btn-primary" style="margin-left: 8px;">+ New Bot</button>
-            <span id="bot-status-badge" class="badge badge-secondary" style="margin-left: 8px; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Offline</span>
+    <div id="studio-update-banner">
+        <div class="banner-left">
+            <span class="banner-dot"></span>
+            <span id="banner-update-text">New update available</span>
+            <span id="banner-progress" class="banner-progress"></span>
         </div>
-        <div class="toolbar-right" style="display:flex;gap:8px;">
-            <button id="toggle-bot-btn" style="background: #388a34; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer;">Start Bot</button>
-            <button id="restart-bot-btn" style="background: #d97706; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer;">Restart Bot</button>
+        <button id="banner-update-dismiss" class="banner-dismiss" title="Dismiss">×</button>
+    </div>
+    <header class="toolbar" id="top-action-bar">
+        <div class="toolbar-left">
+            <div class="page-heading">
+                <div id="page-breadcrumb" class="page-breadcrumb">Workspace</div>
+                <div id="page-title" class="page-title">Console</div>
+            </div>
+            <button id="create-bot-btn" class="btn btn-primary top-new-bot">+ New Bot</button>
+        </div>
+        <div class="toolbar-right">
+            <button id="share-code-btn" class="top-share-btn"><span id="coop-status-dot" class="top-share-dot"></span>Share Code</button>
+            <button id="update-available-pill" class="top-update-pill">Update Available</button>
+            <button id="restart-bot-btn" class="top-restart-btn">Restart Bot</button>
+            <button id="toggle-bot-btn" class="top-toggle-btn">Start Bot</button>
         </div>
     </header>
 
-    <nav class="sub-nav" style="display:flex;background:#212429;border-bottom:1px solid #343942;padding:0 12px;gap:4px;">
-        <button class="nav-item active" data-tab="commands" style="background:transparent;border:none;color:#fff;padding:10px 16px;cursor:pointer;border-bottom:2px solid #007acc;">Commands</button>
-        <button class="nav-item" data-tab="events" style="background:transparent;border:none;color:#888;padding:10px 16px;cursor:pointer;">Events</button>
-        <button class="nav-item" data-tab="console" style="background:transparent;border:none;color:#888;padding:10px 16px;cursor:pointer;">Console</button>
-        <button class="nav-item" data-tab="settings" style="background:transparent;border:none;color:#888;padding:10px 16px;cursor:pointer;">Settings</button>
-        <button class="nav-item" data-tab="database" style="background:transparent;border:none;color:#888;padding:10px 16px;cursor:pointer;">Database</button>
-    </nav>
+    <div class="app-shell">
+        <aside id="studio-sidebar">
+            <div class="sidebar-bot-card">
+                <button id="back-to-menu-btn" class="sidebar-home-btn" title="Back to Main Menu">← All Bots</button>
+                <div class="sidebar-bot-row">
+                    <div class="sidebar-bot-avatar" id="sidebar-bot-avatar"><img src="icon.png" alt="" onerror="this.style.display='none'" /></div>
+                    <select id="bot-selector" class="form-control">
+                        <option value="">Select Bot</option>
+                    </select>
+                </div>
+                <span id="bot-status-badge" class="badge badge-secondary sidebar-status">● Offline</span>
+            </div>
 
-    <main id="workspace" style="flex:1;display:flex;position:relative;overflow:hidden;">
+            <nav class="sidebar-nav">
+                <div class="sidebar-group">
+                    <div class="sidebar-label">Workspace</div>
+                    <button class="nav-item active" data-tab="console"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3"/><path d="M13 15h5"/></svg></span><span class="nav-text">Console</span></button>
+                    <button class="nav-item" data-tab="commands"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-4 6 4 6"/><path d="M16 6l4 6-4 6"/><path d="M13 4l-2 16"/></svg></span><span class="nav-text">Commands</span></button>
+                    <button class="nav-item" data-tab="events"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span class="nav-text">Events</span></button>
+                </div>
+                <div class="sidebar-group">
+                    <div class="sidebar-label">Resources</div>
+                    <button class="nav-item" data-tab="structures"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span><span class="nav-text">Structures</span></button>
+                    <button class="nav-item" data-tab="library"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nav-text">Library</span></button>
+                    <button class="nav-item" data-tab="database-builder"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span class="nav-text">Database Builder</span></button>
+                </div>
+                <div class="sidebar-group">
+                    <div class="sidebar-label">System</div>
+                    <button class="nav-item" data-tab="settings"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span><span class="nav-text">Settings</span></button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="open-app-settings-btn" class="sidebar-footer-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>App Settings</span></button>
+                <span class="sidebar-version">v1.0.0</span>
+            </div>
+        </aside>
+
+        <main id="workspace">
         <!-- Commands Tab -->
-        <section id="tab-commands" class="tab-pane" style="display:flex;width:100%;height:100%;position:absolute;inset:0;">
-            <aside style="width:260px;background:#1e2227;border-right:1px solid #343942;display:flex;flex-direction:column;">
-                <div style="padding:12px;border-bottom:1px solid #343942;display:flex;gap:4px;">
-                    <button id="new-command-btn" class="btn btn-primary" style="flex:1;background:#007acc;border:none;color:#fff;padding:8px;border-radius:4px;cursor:pointer;">+ New</button>
-                    <button id="import-command-btn" class="btn btn-secondary" style="flex:1;background:#2c313a;border:1px solid #474747;color:#fff;padding:8px;border-radius:4px;cursor:pointer;">Import</button>
+        <section id="tab-commands" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;">
+            <aside style="width:260px;background:#1e1e20;border-right:1px solid #35353a;display:flex;flex-direction:column;">
+                <div class="studio-toolbar-group">
+                    <input type="text" id="command-search" placeholder="Search commands..." class="studio-search-input" />
+                    <div class="studio-btn-row">
+                        <button id="new-command-btn" class="studio-btn-new">+ New</button>
+                        <button id="import-command-btn" class="studio-btn-import">Import</button>
+                    </div>
                 </div>
                 <div id="command-list" style="flex:1;overflow-y:auto;padding:8px;"></div>
             </aside>
-            <main style="flex:1;display:flex;flex-direction:column;background:#181a1d;padding:16px;gap:16px;overflow:hidden;">
-                <div id="cmd-name-bar" style="display: flex; align-items: center; gap: 10px; background: #212429; padding: 10px 12px; border: 1px solid #343942; border-radius: 4px; margin-bottom: 10px;">
+            <main style="flex:1;display:flex;flex-direction:column;background:#1b1b1d;padding:16px;gap:16px;overflow:hidden;">
+                <div id="cmd-name-bar" style="display: flex; align-items: center; gap: 10px; background: #222224; padding: 10px 12px; border: 1px solid #35353a; border-radius: 4px; margin-bottom: 10px;">
                   <label for="cmd-name" style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; white-space: nowrap;">Command File Name:</label>
-                  <input type="text" id="cmd-name" placeholder="e.g. remove_role" style="flex: 1; background: #181a1d; border: 1px solid #3c424d; color: #ffffff; padding: 6px 10px; border-radius: 4px; font-size: 13px; outline: none;" />
+                  <input type="text" id="cmd-name" placeholder="e.g. remove_role" style="flex: 1; background: #1b1b1d; border: 1px solid #35353a; color: #ffffff; padding: 6px 10px; border-radius: 4px; font-size: 13px; outline: none;" />
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                     <div style="display:flex;gap:8px;">
-                        <button id="add-action-btn" class="btn btn-primary" style="background:#007acc;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">+ Add Action</button>
-                        <button id="move-action-up" class="btn btn-secondary" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▲</button>
-                        <button id="move-action-down" class="btn btn-secondary" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▼</button>
+                        <button id="add-action-btn" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">+ Add Action</button>
+                        <button id="move-action-up" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▲</button>
+                        <button id="move-action-down" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▼</button>
+                        <button id="cmd-indent-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;title:Nest into container above">↳</button>
+                        <button id="cmd-outdent-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;title:Move out of container">↰</button>
                         <button id="remove-action-btn" class="btn btn-danger" style="background:#c72e2e;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">Remove</button>
-                        <button id="export-command-btn" class="btn-secondary" style="margin-left: auto; background: #2c313a; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Export</button>
+                        <button id="export-command-btn" class="btn-secondary" style="margin-left: auto; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Export</button>
+                        <button id="save-cmd-structure-btn" class="btn-secondary" style="margin-left: 8px; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Save to Structures</button>
+                        <button id="view-cmd-code-btn" class="btn-secondary" style="margin-left: 8px; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">&lt;/&gt; View Code</button>
                         <button id="save-command-btn" class="btn-success" style="margin-left: 8px; background: #2e8540; color: #fff; padding: 6px 18px; border-radius: 4px; border: none; font-weight: 600; cursor: pointer;">Save Command</button>
                     </div>
                 </div>
@@ -71,25 +117,32 @@
 
         <!-- Events Tab -->
         <section id="tab-events" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;">
-            <aside style="width:260px;background:#1e2227;border-right:1px solid #343942;display:flex;flex-direction:column;">
-                <div style="padding:12px;border-bottom:1px solid #343942;display:flex;gap:4px;">
-                    <button id="new-event-btn" class="btn btn-primary" style="flex:1;background:#007acc;border:none;color:#fff;padding:8px;border-radius:4px;cursor:pointer;">+ New Event</button>
-                    <button id="import-event-btn" class="btn btn-secondary" style="flex:1;background:#2c313a;border:1px solid #474747;color:#fff;padding:8px;border-radius:4px;cursor:pointer;">Import</button>
+            <aside style="width:260px;background:#1e1e20;border-right:1px solid #35353a;display:flex;flex-direction:column;">
+                <div class="studio-toolbar-group">
+                    <input type="text" id="event-search" placeholder="Search events..." class="studio-search-input" />
+                    <div class="studio-btn-row">
+                        <button id="new-event-btn" class="studio-btn-new">+ New Event</button>
+                        <button id="import-event-btn" class="studio-btn-import">Import</button>
+                    </div>
                 </div>
                 <div id="event-list" style="flex:1;overflow-y:auto;padding:8px;"></div>
             </aside>
-            <main style="flex:1;display:flex;flex-direction:column;background:#181a1d;padding:16px;gap:16px;overflow:hidden;">
-                <div id="event-name-bar" style="display: flex; align-items: center; gap: 10px; background: #212429; padding: 10px 12px; border: 1px solid #343942; border-radius: 4px; margin-bottom: 10px;">
+            <main style="flex:1;display:flex;flex-direction:column;background:#1b1b1d;padding:16px;gap:16px;overflow:hidden;">
+                <div id="event-name-bar" style="display: flex; align-items: center; gap: 10px; background: #222224; padding: 10px 12px; border: 1px solid #35353a; border-radius: 4px; margin-bottom: 10px;">
                   <label for="event-name" style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; white-space: nowrap;">Event File Name:</label>
-                  <input type="text" id="event-name" placeholder="e.g. welcome_message" style="flex: 1; background: #181a1d; border: 1px solid #3c424d; color: #ffffff; padding: 6px 10px; border-radius: 4px; font-size: 13px; outline: none;" />
+                  <input type="text" id="event-name" placeholder="e.g. welcome_message" style="flex: 1; background: #1b1b1d; border: 1px solid #35353a; color: #ffffff; padding: 6px 10px; border-radius: 4px; font-size: 13px; outline: none;" />
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                     <div style="display:flex;gap:8px;">
-                        <button id="event-add-action-btn" class="btn btn-primary" style="background:#007acc;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">+ Add Action</button>
-                        <button id="event-move-up-btn" class="btn btn-secondary" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▲</button>
-                        <button id="event-move-down-btn" class="btn btn-secondary" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▼</button>
+                        <button id="event-add-action-btn" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">+ Add Action</button>
+                        <button id="event-move-up-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▲</button>
+                        <button id="event-move-down-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;">▼</button>
+                        <button id="event-indent-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;title:Nest into container above">↳</button>
+                        <button id="event-outdent-btn" class="btn btn-secondary" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;title:Move out of container">↰</button>
                         <button id="event-remove-action-btn" class="btn btn-danger" style="background:#c72e2e;border:none;color:#fff;padding:6px 14px;border-radius:4px;cursor:pointer;">Remove</button>
-                        <button id="export-event-btn" class="btn-secondary" style="margin-left: auto; background: #2c313a; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Export</button>
+                        <button id="export-event-btn" class="btn-secondary" style="margin-left: auto; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Export</button>
+                        <button id="save-evt-structure-btn" class="btn-secondary" style="margin-left: 8px; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">Save to Structures</button>
+                        <button id="view-evt-code-btn" class="btn-secondary" style="margin-left: 8px; background: #29292c; color: #fff; padding: 6px 18px; border-radius: 4px; border: 1px solid #474747; font-weight: 600; cursor: pointer;">&lt;/&gt; View Code</button>
                         <button id="save-event-btn" class="btn-success" style="margin-left: 8px; background: #2e8540; color: #fff; padding: 6px 18px; border-radius: 4px; border: none; font-weight: 600; cursor: pointer;">Save Event</button>
                     </div>
                 </div>
@@ -109,56 +162,299 @@
         </section>
 
         <!-- Console Tab -->
-        <section id="tab-console" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;flex-direction:column;background:#0f1115;">
+        <section id="tab-console" class="tab-pane active" style="display:flex;width:100%;height:100%;position:absolute;inset:0;flex-direction:column;background:#0f1115;">
+            <div id="console-filter-bar" style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161619;border-bottom:1px solid #2a2a30;flex-wrap:wrap;">
+                <button type="button" class="console-pill active" data-console-filter="all">All Logs</button>
+                <button type="button" class="console-pill" data-console-filter="errors">Errors Only (<span id="console-error-count">0</span>)</button>
+                <button type="button" class="console-pill" data-console-filter="warnings">Warnings</button>
+                <button type="button" id="console-clear-errors" class="console-pill console-pill-danger">Clear Errors</button>
+            </div>
+            <div id="console-error-cards" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;max-height:40%;overflow-y:auto;"></div>
             <div id="console-output" style="flex:1;padding:16px;overflow-y:auto;font-family:monospace;font-size:13px;"></div>
-            <div style="padding:12px;background:#181a1d;border-top:1px solid #343942;display:flex;gap:8px;">
-                <input type="text" id="console-input" placeholder="Type command for bot process..." class="form-control" style="flex:1;background:#212429;border:1px solid #343942;color:#fff;padding:6px 12px;border-radius:4px;" />
+            <div style="padding:12px;background:#1b1b1d;border-top:1px solid #35353a;display:flex;gap:8px;">
+                <input type="text" id="console-input" placeholder="Type command for bot process..." class="form-control" style="flex:1;background:#222224;border:1px solid #35353a;color:#fff;padding:6px 12px;border-radius:4px;" />
             </div>
         </section>
 
-                    <!-- Settings Tab -->
-        <section id="tab-settings" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;padding:24px;flex-direction:column;gap:20px;background:#181a1d;color:#e2e8f0;overflow-y:auto;box-sizing:border-box;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;max-width:1280px;width:100%;box-sizing:border-box;">
+        <!-- Database Builder Tab -->
+        <section id="tab-database-builder" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;padding:16px;gap:14px;box-sizing:border-box;overflow:hidden;background:#1b1b1d;flex-direction:column;">
+            <div id="db-builder-header" style="background:#29292c;border:1px solid #35353a;border-radius:6px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                <div id="db-builder-brand" style="display:flex;align-items:center;gap:10px;">
+                    <div class="db-brand-icon" style="width:28px;height:28px;background:#46464f;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;">DB</div>
+                    <div>
+                        <div class="db-title" style="font-size:16px;font-weight:700;color:#fff;">Database Builder</div>
+                        <div id="db-builder-status-pill" style="font-size:11px;font-weight:600;color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.25);padding:2px 8px;border-radius:10px;margin-top:2px;display:inline-block;">Local JSON</div>
+                        <div class="db-subtitle" style="font-size:12px;color:#94a3b8;margin-top:2px;">Manage tables, rows, and database connections for your bot.</div>
+                    </div>
+                </div>
+                <div id="db-builder-controls" style="display:flex;align-items:center;gap:10px;">
+                    <select id="db-builder-connection" style="background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 12px;border-radius:4px;font-size:13px;min-width:220px;">
+                        <option>Local JSON (data/database.json)</option>
+                    </select>
+                    <button id="db-builder-refresh" style="background:#29292c;border:1px solid #35353a;color:#fff;padding:8px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;">Refresh</button>
+                </div>
+            </div>
+
+            <div id="db-builder-layout" style="flex:1 1 0;min-height:0;display:flex;gap:14px;overflow:hidden;">
+                <!-- Table List Sidebar -->
+                <div id="db-table-sidebar" style="width:265px;background:#1e1e20;border:1px solid #35353a;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;">
+                    <div id="db-table-toolbar" style="padding:10px 12px;border-bottom:1px solid #35353a;flex-shrink:0;">
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#71717a;margin-bottom:8px;">Tables</div>
+                        <input type="text" id="db-table-search" placeholder="Search tables..." class="studio-search-input" />
+                    </div>
+                    <button id="db-create-table-btn">+ Table</button>
+                    <div id="db-table-list" style="flex:1;overflow-y:auto;padding:0 8px;"></div>
+                </div>
+
+                <!-- Table Data Viewer -->
+                <div id="db-table-viewer" style="flex:1;background:#29292c;border:1px solid #35353a;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;display:none;">
+                    <div id="db-viewer-header" style="background:#1a1a1c;border-bottom:1px solid #35353a;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                        <div id="db-viewer-info" style="display:flex;flex-direction:column;">
+                            <div id="db-viewer-table-name" style="font-size:16px;font-weight:700;color:#fff;"></div>
+                            <div id="db-viewer-table-info" style="font-size:12px;color:#94a3b8;margin-top:2px;"></div>
+                        </div>
+                        <div id="db-viewer-controls" style="display:flex;align-items:center;gap:8px;">
+                            <button id="db-back-to-tables" style="background:#29292c;border:1px solid #35353a;color:#fff;padding:8px 14px;border-radius:4px;font-size:12px;cursor:pointer;">← Back</button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab Navigation -->
+                    <div id="db-table-subnav">
+                        <button class="db-subtab active" data-db-subtab="info">Information</button>
+                        <button class="db-subtab" data-db-subtab="config">Config</button>
+                    </div>
+
+                    <!-- Information Tab -->
+                    <div id="db-tab-info" class="db-tab-panel active">
+                        <div id="db-info-toolbar">
+                            <input type="text" id="db-row-search" placeholder="Search entries..." class="studio-search-input" style="flex:1;min-width:160px;" />
+                            <button id="db-add-row-btn">+ Add Entry</button>
+                        </div>
+                        <div id="db-table-content" style="flex:1;overflow:auto;padding:12px;">
+                            <table id="db-table-grid" style="width:100%;border-collapse:collapse;background:transparent;color:#ececef;">
+                                <thead>
+                                    <tr>
+                                        <th style="padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;border:none;text-align:left;border-bottom:1px solid #35353a;">ID</th>
+                                        <th style="padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;border:none;text-align:left;border-bottom:1px solid #35353a;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="db-table-grid-body"></tbody>
+                            </table>
+                            <div id="db-empty-state" style="padding:24px;text-align:center;color:#71717a;font-size:13px;display:none;">No entries in this table yet. Click + Add Entry to add one.</div>
+                        </div>
+                    </div>
+
+                    <!-- Config Tab -->
+                    <div id="db-tab-config" class="db-tab-panel">
+                        <div id="db-config-body">
+                            <div id="db-config-section">
+                                <div class="db-config-label">Table Sections / Columns</div>
+                                <div id="db-config-add-bar">
+                                    <input type="text" id="db-cfg-new-col-name" placeholder="Section / Column name (e.g. webhook_url, status)" />
+                                    <select id="db-cfg-new-col-type">
+                                        <option value="VARCHAR(255)">VARCHAR(255)</option>
+                                        <option value="TEXT" selected>TEXT</option>
+                                        <option value="INT">INT</option>
+                                        <option value="BOOLEAN">BOOLEAN</option>
+                                        <option value="DATETIME">DATETIME</option>
+                                        <option value="JSON">JSON</option>
+                                    </select>
+                                    <button id="db-cfg-add-col-btn">+ Add Section</button>
+                                </div>
+                                <div id="db-cfg-cols-list"></div>
+                            </div>
+                            <div id="db-config-footer">
+                                <button id="db-rename-table-btn">Rename Table</button>
+                                <button id="db-delete-table-btn">Delete Table</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Table Modal -->
+            <div id="db-create-table-modal">
+                <div>
+                    <div class="db-modal-title">Create Table</div>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div>
+                            <label>Table Name</label>
+                            <input type="text" id="db-new-table-name" placeholder="e.g. custom_data" />
+                        </div>
+                        <div>
+                            <label>Columns (JSON, optional)</label>
+                            <textarea id="db-new-table-columns" rows="3" placeholder="{ &quot;name&quot;: &quot;TEXT&quot;, &quot;score&quot;: &quot;INTEGER&quot; }"></textarea>
+                        </div>
+                    </div>
+                    <div class="db-modal-actions">
+                        <button id="db-cancel-create-table">Cancel</button>
+                        <button id="db-confirm-create-table">Create Table</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Row Modal -->
+            <div id="db-edit-row-modal">
+                <div>
+                    <div class="db-modal-title" id="db-edit-row-modal-title">Edit Entry</div>
+                    <input type="hidden" id="db-edit-table-name" />
+                    <input type="hidden" id="db-edit-row-id" />
+                    <div id="db-edit-row-error" style="display:none;background:rgba(168,36,36,0.15);border:1px solid #a82424;color:#ff6b6b;padding:8px 12px;border-radius:4px;font-size:11px;font-family:monospace;white-space:pre-wrap;max-height:120px;overflow:auto;margin-bottom:12px;"></div>
+                    <div id="db-edit-fields" style="display:flex;flex-direction:column;gap:12px;"></div>
+                    <div class="db-modal-actions">
+                        <button id="db-cancel-edit-row">Cancel</button>
+                        <button id="db-confirm-edit-row">Save Row</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rename Table Modal -->
+            <div id="db-rename-table-modal">
+                <div>
+                    <div class="db-modal-title">Rename Table</div>
+                    <input type="hidden" id="db-rename-old-name" />
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div>
+                            <label>New Table Name</label>
+                            <input type="text" id="db-rename-new-name" placeholder="Enter new table name" />
+                        </div>
+                    </div>
+                    <div class="db-modal-actions">
+                        <button id="db-cancel-rename-table">Cancel</button>
+                        <button id="db-confirm-rename-table">Rename</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Columns Modal -->
+            <div id="db-edit-columns-modal">
+                <div>
+                    <div class="db-modal-title">Edit Columns / Sections</div>
+                    <input type="hidden" id="db-edit-cols-table" />
+                    <div id="db-edit-cols-list" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+                        <div>
+                            <label>Add Column / Section Name</label>
+                            <input type="text" id="db-new-col-name" placeholder="e.g. name, score, status" />
+                        </div>
+                        <div>
+                            <label>Type (SQL only)</label>
+                            <input type="text" id="db-new-col-type" placeholder="TEXT, INTEGER, etc." value="TEXT" />
+                        </div>
+                    </div>
+                    <div class="db-modal-actions">
+                        <button id="db-cancel-edit-cols">Cancel</button>
+                        <button id="db-confirm-edit-cols">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Structures Vault Tab -->
+        <section id="tab-structures" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;padding:16px;gap:14px;box-sizing:border-box;overflow:hidden;background:#1b1b1d;flex-direction:column;">
+            <div style="background:#29292c;border:1px solid #35353a;border-radius:6px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                <div>
+                    <div style="font-size:16px;font-weight:700;color:#fff;">Structures Vault</div>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Reusable command &amp; event blueprints stored in Projects/&lt;bot&gt;/resources/structures.</div>
+                </div>
+                <button id="structures-refresh-btn" style="background:#46464f;border:1px solid #63636e;color:#fff;padding:8px 14px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;">Refresh</button>
+            </div>
+            <div style="flex:1;display:flex;gap:14px;overflow:hidden;">
+                <div class="structures-col" style="flex:1;background:#1e1e20;border:1px solid #35353a;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;">
+                    <div class="structures-col-head">
+                        <div class="structures-col-title">Saved Commands</div>
+                        <div class="structures-col-actions">
+                            <input type="text" id="structures-command-search" class="studio-search-input" placeholder="Search saved commands..." />
+                            <button id="structures-import-command-btn" class="structures-import-btn">+ Import From Active Bot</button>
+                        </div>
+                    </div>
+                    <div id="structures-commands-list" class="structures-list"></div>
+                </div>
+                <div class="structures-col" style="flex:1;background:#1e1e20;border:1px solid #35353a;border-radius:6px;display:flex;flex-direction:column;overflow:hidden;">
+                    <div class="structures-col-head">
+                        <div class="structures-col-title">Saved Events</div>
+                        <div class="structures-col-actions">
+                            <input type="text" id="structures-event-search" class="studio-search-input" placeholder="Search saved events..." />
+                            <button id="structures-import-event-btn" class="structures-import-btn">+ Import From Active Bot</button>
+                        </div>
+                    </div>
+                    <div id="structures-events-list" class="structures-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Library / Store Tab -->
+        <section id="tab-library" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;padding:16px;gap:14px;box-sizing:border-box;overflow:hidden;background:#1b1b1d;flex-direction:column;">
+            <div class="library-bar">
+                <div class="library-filters">
+                    <button class="lib-filter active" data-filter="owned">Owned</button>
+                    <button class="lib-filter" data-filter="all">All</button>
+                    <button class="lib-filter" data-filter="command">Commands</button>
+                    <button class="lib-filter" data-filter="event">Events</button>
+                    <button class="lib-filter" data-filter="plugin">Plugins</button>
+                </div>
+                <div class="library-right">
+                    <select id="library-tag-filter" style="background:#1b1b1d;border:1px solid #35353a;color:#ececef;padding:6px 10px;border-radius:5px;font-size:12px;">
+                        <option value="all">All Tags</option>
+                        <option value="Developer">Developer</option>
+                        <option value="Community">Community</option>
+                    </select>
+                    <input type="text" id="library-search" placeholder="Search Library..." style="background:#1b1b1d;border:1px solid #35353a;color:#ececef;padding:6px 10px;border-radius:5px;font-size:12px;width:200px;box-sizing:border-box;" />
+                </div>
+            </div>
+            <div id="library-grid" class="library-grid"></div>
+            <div id="library-detail-view" style="display:none;flex:1;min-height:0;overflow:auto;flex-direction:column;gap:14px;">
+                <div class="lib-detail-nav">
+                    <button id="lib-detail-back-btn" class="lib-detail-back">← <span>Back to Library</span></button>
+                    <div id="lib-detail-install-slot" class="lib-detail-install-slot"></div>
+                </div>
+                <div id="lib-detail-card" class="lib-detail-card"></div>
+            </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;background:#1b1b1d;color:#ececef;overflow-y:auto;box-sizing:border-box;">
+            <div id="settings-cards-row">
                 <!-- Left Card: Bot Settings -->
-                <div style="background:#212429;border:1px solid #343942;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;width:100%;box-sizing:border-box;">
-                    <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #343942;padding-bottom:10px;">Bot Settings</div>
+                <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+                    <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #35353a;padding-bottom:10px;">Bot Settings</div>
 
                     <div style="display:flex;flex-direction:column;gap:6px;">
                         <label style="font-size:12px;color:#94a3b8;font-weight:600;">Bot Token</label>
-                        <input type="password" id="bot-token" class="form-control" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#fff;padding:8px 10px;border-radius:4px;" />
+                        <input type="password" id="bot-token" class="form-control" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 10px;border-radius:4px;" />
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:6px;">
                         <label style="font-size:12px;color:#94a3b8;font-weight:600;">Client ID</label>
-                        <input type="text" id="bot-client-id" class="form-control" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#fff;padding:8px 10px;border-radius:4px;" />
+                        <input type="text" id="bot-client-id" class="form-control" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 10px;border-radius:4px;" />
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:6px;">
                         <label style="font-size:12px;color:#94a3b8;font-weight:600;">Client Secret</label>
-                        <input type="password" id="bot-client-secret" class="form-control" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#fff;padding:8px 10px;border-radius:4px;" />
+                        <input type="password" id="bot-client-secret" class="form-control" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 10px;border-radius:4px;" />
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:6px;">
                         <label style="font-size:12px;color:#94a3b8;font-weight:600;">Test Server / Guild ID (Optional - Instant Slash Sync)</label>
-                        <input type="text" id="cfg-guildId" class="form-control" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#fff;padding:8px 10px;border-radius:4px;" />
+                        <input type="text" id="cfg-guildId" class="form-control" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 10px;border-radius:4px;" />
                     </div>
 
                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
                         <button id="save-settings-btn" class="btn btn-primary" style="background:#28a745;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Settings</button>
-                        <button id="update-bot-base-btn" style="background:#2b82d9;border:none;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Update Bot Files</button>
-                        <button id="export-bot-btn" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Export Bot</button>
-                        <button id="import-bot-btn" style="background:#2c313a;border:1px solid #474747;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Import Bot</button>
+                        <button id="update-bot-base-btn" style="background:#46464f;border:none;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Update Bot Files</button>
+                        <button id="export-bot-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Export Bot</button>
+                        <button id="import-bot-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;">Import Bot</button>
                     </div>
 
-                    <div id="update-base-log" style="display:none;margin-top:6px;background:#0d0f12;border:1px solid #343942;border-radius:4px;padding:10px;font-family:Consolas,monospace;font-size:12px;color:#4ade80;max-height:140px;overflow-y:auto;white-space:pre-wrap;"></div>
+                    <div id="update-base-log" style="display:none;margin-top:6px;background:#0d0f12;border:1px solid #35353a;border-radius:4px;padding:10px;font-family:Consolas,monospace;font-size:12px;color:#4ade80;max-height:140px;overflow-y:auto;white-space:pre-wrap;"></div>
                 </div>
 
                 <!-- Right Card: Bot Profile (Name, Description, Logo) -->
-                <div style="background:#212429;border:1px solid #343942;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;width:100%;box-sizing:border-box;">
-                    <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #343942;padding-bottom:10px;">Bot Profile</div>
+                <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+                    <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #35353a;padding-bottom:10px;">Bot Profile</div>
 
                     <div style="display:flex;align-items:center;gap:14px;">
-                        <div id="edit-bot-icon-preview" style="width:64px;height:64px;border-radius:50%;background:#181a1d;border:1px solid #3c424d;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0;">🤖</div>
+                        <div id="edit-bot-icon-preview" style="width:64px;height:64px;border-radius:50%;background:#1b1b1d;border:1px solid #35353a;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0;">🤖</div>
                         <div style="flex:1;">
                             <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Bot Logo / Avatar</label>
                             <input type="file" id="edit-bot-icon-file" accept="image/*" style="width:100%;color:#cbd5e1;font-size:12px;" />
@@ -167,46 +463,47 @@
 
                     <div>
                         <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Bot Name</label>
-                        <input type="text" id="edit-bot-name" placeholder="My Discord Bot" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
+                        <input type="text" id="edit-bot-name" placeholder="My Discord Bot" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
                     </div>
 
                     <div>
                         <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Bot Description</label>
-                        <textarea id="edit-bot-desc" rows="4" placeholder="What does this bot do?" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;font-family:inherit;"></textarea>
+                        <textarea id="edit-bot-desc" rows="4" placeholder="What does this bot do?" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;font-family:inherit;"></textarea>
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
-                        <button id="save-bot-profile-btn" class="btn btn-primary" style="background:#007acc;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Bot Profile</button>
-                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;cursor:pointer;">
-                            <input type="checkbox" id="sync-discord-profile" checked style="accent-color:#007acc;"> Also update on Discord if online
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                        <button id="save-bot-profile-btn" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Bot Profile</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <label style="display:inline-flex;align-items:center;gap:10px;font-size:13px;color:#ffffff;font-weight:600;cursor:pointer;">
+                            <input type="checkbox" id="sync-discord-profile" style="accent-color:#4a4a52;width:18px;height:18px;">
+                            <span>Sync Settings Name &amp; Description to Discord</span>
                         </label>
+                        <div style="font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.4;">When ON, the bot updates its Discord username and About Me description to match the Settings page on startup. When OFF, it keeps its existing Discord profile. Local PC folder and file names are never changed.</div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-
-        <!-- Database Tab -->
-        <section id="tab-database" class="tab-pane" style="display:none;width:100%;height:100%;position:absolute;inset:0;background:#181a1d;padding:24px;overflow-y:auto;">
-            <div style="max-width:600px;width:100%;display:flex;flex-direction:column;gap:16px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;background:#212429;padding:14px 16px;border:1px solid #343942;border-radius:6px;">
-                    <div>
-                        <div style="font-size:15px;font-weight:700;color:#ffffff;">External Database Connection</div>
-                        <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Save database credentials into this bot's <code>config/bot.js</code>.</div>
+                <!-- Right Card: Database Settings -->
+                <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+                <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #35353a;padding-bottom:10px;">Database</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:600;color:#ffffff;">External Database Connection</div>
+                        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Save database credentials into this bot's <code>config/bot.js</code>.</div>
                     </div>
-                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0;">
                         <input type="checkbox" id="db-enabled" style="display:none;">
-                        <span id="db-toggle-track" style="width:44px;height:24px;background:#343942;border-radius:999px;position:relative;transition:0.2s;display:inline-block;">
+                        <span id="db-toggle-track" style="width:44px;height:24px;background:#35353a;border-radius:999px;position:relative;transition:0.2s;display:inline-block;">
                             <span id="db-toggle-knob" style="width:18px;height:18px;background:#ffffff;border-radius:50%;position:absolute;top:3px;left:3px;transition:0.2s;"></span>
                         </span>
-                        <span id="db-toggle-text" style="font-size:12px;font-weight:600;color:#94a3b8;">Off</span>
+                        <span id="db-toggle-text" style="font-size:11px;font-weight:600;color:#94a3b8;">Off</span>
                     </label>
                 </div>
 
-                <div id="db-fields-container" style="display:flex;flex-direction:column;gap:12px;opacity:0.5;pointer-events:none;">
+                <div id="db-fields-container" style="display:flex;flex-direction:column;gap:10px;opacity:0.5;pointer-events:none;">
                     <div>
-                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Database Type</label>
-                        <select id="db-type" style="width:100%;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;">
+                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Database Type</label>
+                        <select id="db-type" style="width:100%;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;">
                             <option value="json">Local JSON (Default Built-In)</option>
                             <option value="mysql">MySQL / MariaDB</option>
                             <option value="postgresql">PostgreSQL</option>
@@ -215,57 +512,145 @@
                         </select>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+                    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
                         <div>
-                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Host</label>
-                            <input type="text" id="db-host" placeholder="localhost" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
+                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Host</label>
+                            <input type="text" id="db-host" placeholder="localhost" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
                         </div>
                         <div>
-                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Port</label>
-                            <input type="number" id="db-port" placeholder="3306" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Database Name</label>
-                        <input type="text" id="db-name" placeholder="my_bot_db" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
-                    </div>
-
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div>
-                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Username</label>
-                            <input type="text" id="db-user" placeholder="root" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
-                        </div>
-                        <div>
-                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Password</label>
-                            <input type="password" id="db-password" placeholder="••••••••" style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
+                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Port</label>
+                            <input type="number" id="db-port" placeholder="3306" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
                         </div>
                     </div>
 
                     <div>
-                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;">Connection URI (Optional)</label>
-                        <input type="text" id="db-uri" placeholder="mongodb+srv://... or postgres://..." style="width:100%;box-sizing:border-box;background:#181a1d;border:1px solid #3c424d;color:#ffffff;padding:8px 10px;border-radius:4px;font-size:13px;" />
+                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Database Name</label>
+                        <input type="text" id="db-name" placeholder="my_bot_db" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Username</label>
+                            <input type="text" id="db-user" placeholder="root" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Password</label>
+                            <input type="password" id="db-password" placeholder="••••••••" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Connection URI (Optional)</label>
+                        <input type="text" id="db-uri" placeholder="mongodb+srv://... or postgres://..." style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
                     </div>
                 </div>
 
                 <div>
-                    <button id="save-database-btn" class="btn btn-primary" style="background:#007acc;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Database Config</button>
+                    <button id="save-database-btn" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Database Config</button>
                 </div>
             </div>
+
+            <!-- Right Card: Host Deployment (SFTP) -->
+            <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+                <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #35353a;padding-bottom:10px;">Host Deployment (SFTP)</div>
+
+                <div>
+                    <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Hosting Provider Preset</label>
+                    <select id="deploy-provider" style="width:100%;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;">
+                        <option value="PebbleHost">PebbleHost</option>
+                        <option value="Sparked Host">Sparked Host</option>
+                        <option value="BisectHosting">BisectHosting</option>
+                        <option value="Shockbyte">Shockbyte</option>
+                        <option value="WitherHosting">WitherHosting</option>
+                        <option value="Custom SFTP" selected>Custom SFTP</option>
+                    </select>
+                </div>
+
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                    <div>
+                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Server Address</label>
+                        <input type="text" id="deploy-host" placeholder="e.g. sftp://na1661.pebblehost.net:2222" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Port</label>
+                        <input type="number" id="deploy-port" placeholder="22" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">SFTP Username</label>
+                    <input type="text" id="deploy-username" placeholder="username" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">SFTP Password</label>
+                    <div style="display:flex;gap:6px;">
+                        <input type="password" id="deploy-password" placeholder="••••••••" style="flex:1;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                        <button type="button" id="deploy-password-toggle" style="background:#29292c;border:1px solid #474747;color:#fff;padding:7px 12px;border-radius:4px;font-size:12px;cursor:pointer;">Show</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Remote Directory</label>
+                    <input type="text" id="deploy-remote-path" placeholder="/" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ffffff;padding:7px 10px;border-radius:4px;font-size:12px;" />
+                </div>
+
+                <div>
+                    <button id="save-host-config-btn" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:8px 16px;border-radius:4px;font-weight:600;cursor:pointer;">Save Host Config</button>
+                </div>
+            </div>
+
+            <!-- Card: Host Summary & Deploy -->
+            <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;">
+                <div style="font-size:16px;font-weight:700;color:#ffffff;border-bottom:1px solid #35353a;padding-bottom:10px;">Host Summary &amp; Deploy</div>
+
+                <div class="deploy-label">Host Summary</div>
+                <div id="deploy-host-summary" style="background:#1b1b1d;border:1px solid #35353a;border-radius:5px;padding:12px;font-size:12px;color:#cbd5e1;line-height:1.7;">
+                    <div>Provider: <span id="deploy-sum-provider" style="color:#fff;font-weight:600;">—</span></div>
+                    <div>Host: <span id="deploy-sum-host" style="color:#fff;font-weight:600;">—</span></div>
+                    <div>Remote Path: <span id="deploy-sum-path" style="color:#fff;font-weight:600;">—</span></div>
+                </div>
+
+                <div class="deploy-label">Options</div>
+                <label class="deploy-toggle-row">
+                    <input type="checkbox" id="deploy-include-data" checked />
+                    <span>Include data/ folder (always skips .profile-cache.json)</span>
+                </label>
+                <label class="deploy-toggle-row">
+                    <input type="checkbox" id="deploy-clean-old" />
+                    <span>Clean old commands/ &amp; events/ before upload</span>
+                </label>
+
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+                    <button id="deploy-test-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:9px 14px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;">Test SFTP Connection</button>
+                    <button id="deploy-run-btn" style="background:#237a3b;border:1px solid #2ea04d;color:#fff;padding:9px 14px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;">Deploy Bot to Host</button>
+                </div>
+            </div>
+
+            <!-- Card: Deploy Log -->
+            <div style="background:#222224;border:1px solid #35353a;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #35353a;padding-bottom:10px;">
+                    <div style="font-size:16px;font-weight:700;color:#ffffff;">Deploy Log</div>
+                    <button id="deploy-clear-log-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Clear Log</button>
+                </div>
+                <div id="deploy-log" style="flex:1;min-height:220px;background:#0f1115;border:1px solid #35353a;border-radius:5px;padding:12px;overflow-y:auto;font-family:Consolas,monospace;font-size:12px;color:#4ade80;white-space:pre-wrap;"></div>
+            </div>
+
         </section>
     </main>
+    </div>
 
     <!-- Create Bot Modal -->
     <div id="create-bot-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:9999;">
-        <div style="background:#212429;width:420px;padding:24px;border-radius:6px;border:1px solid #343942;display:flex;flex-direction:column;gap:16px;color:#fff;">
+        <div style="background:#222224;width:420px;padding:24px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:16px;color:#fff;">
             <h3>Create New Bot</h3>
             <div style="display:flex;flex-direction:column;gap:6px;">
                 <label>Bot Name</label>
-                <input type="text" id="new-bot-name" placeholder="My Awesome Bot" class="form-control" style="background:#181a1d;border:1px solid #343942;color:#fff;padding:6px 12px;border-radius:4px;" />
+                <input type="text" id="new-bot-name" placeholder="My Awesome Bot" class="form-control" style="background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:6px 12px;border-radius:4px;" />
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;">
                 <label>Description</label>
-                <input type="text" id="new-bot-desc" placeholder="A cool Discord bot" class="form-control" style="background:#181a1d;border:1px solid #343942;color:#fff;padding:6px 12px;border-radius:4px;" />
+                <input type="text" id="new-bot-desc" placeholder="A cool Discord bot" class="form-control" style="background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:6px 12px;border-radius:4px;" />
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;">
                 <label>Bot Icon (Image)</label>
@@ -273,15 +658,15 @@
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
                 <button id="cancel-create-bot" class="btn btn-secondary" style="background:transparent;border:1px solid #474747;color:#ccc;padding:6px 16px;border-radius:4px;cursor:pointer;">Cancel</button>
-                <button id="confirm-create-bot" class="btn btn-primary" style="background:#007acc;border:none;color:#fff;padding:6px 16px;border-radius:4px;cursor:pointer;">Create</button>
+                <button id="confirm-create-bot" class="btn btn-primary" style="background:#46464f;border:none;color:#fff;padding:6px 16px;border-radius:4px;cursor:pointer;">Create</button>
             </div>
         </div>
     </div>
 
     <!-- Action Editor Modal -->
     <div id="action-modal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); align-items: center; justify-content: center; z-index: 9999; overscroll-behavior: contain;">
-      <div class="modal-card" style="background: #212429; border: 1px solid #3c424d; border-radius: 6px; width: 480px; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 85vh; overflow-y: auto;">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #343942; padding-bottom: 10px;">
+      <div class="modal-card" style="background: #222224; border: 1px solid #35353a; border-radius: 6px; width: 480px; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 85vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #35353a; padding-bottom: 10px;">
           <h3 id="action-modal-title" style="margin: 0; color: #fff; font-size: 15px;">Configure Action</h3>
           <button id="close-action-modal" style="background: transparent; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">×</button>
         </div>
@@ -291,13 +676,13 @@
           <label style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 600;">Action Type</label>
           <input type="hidden" id="selected-action-type" value="send_message">
           <div id="custom-action-dropdown" style="position: relative; width: 100%;">
-            <button id="action-dropdown-trigger" type="button" style="width: 100%; background: #181a1d; border: 1px solid #3c424d; color: #e2e8f0; padding: 10px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left;">
+            <button id="action-dropdown-trigger" type="button" style="width: 100%; background: #1b1b1d; border: 1px solid #35353a; color: #ececef; padding: 10px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left;">
               <span id="action-dropdown-label">Send Message</span>
               <span style="color: #94a3b8; font-size: 12px;">▼</span>
             </button>
-            <div id="action-dropdown-menu" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #181a1d; border: 1px solid #3c424d; border-radius: 6px; max-height: 260px; overflow-y: auto; z-index: 10000; box-shadow: 0 8px 24px rgba(0,0,0,0.5); overscroll-behavior: contain;">
-              <div style="position: sticky; top: 0; z-index: 2; background: #181a1d; padding: 8px; border-bottom: 1px solid #3c424d;">
-                <input type="text" id="action-dropdown-search" placeholder="Search actions..." style="width: 100%; background: #212429; border: 1px solid #3c424d; color: #e2e8f0; padding: 6px 10px; border-radius: 4px; font-size: 12px; box-sizing: border-box;">
+            <div id="action-dropdown-menu" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #1b1b1d; border: 1px solid #35353a; border-radius: 6px; max-height: 260px; overflow-y: auto; z-index: 10000; box-shadow: 0 8px 24px rgba(0,0,0,0.5); overscroll-behavior: contain;">
+              <div style="position: sticky; top: 0; z-index: 2; background: #1b1b1d; padding: 8px; border-bottom: 1px solid #35353a;">
+                <input type="text" id="action-dropdown-search" placeholder="Search actions..." style="width: 100%; background: #222224; border: 1px solid #35353a; color: #ececef; padding: 6px 10px; border-radius: 4px; font-size: 12px; box-sizing: border-box;">
               </div>
               <div id="action-dropdown-options-container"></div>
             </div>
@@ -306,20 +691,310 @@
 
         <div id="action-dynamic-fields" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #343942; padding-top: 12px;">
-          <button id="cancel-action-btn" style="background: #2a2e35; border: 1px solid #3c424d; color: #e2e8f0; padding: 6px 14px; border-radius: 4px; cursor: pointer;">Cancel</button>
-          <button id="save-action-btn" style="background: #2b82d9; border: none; color: #fff; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;">Save Action</button>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #35353a; padding-top: 12px;">
+          <button id="cancel-action-btn" style="background: #2a2e35; border: 1px solid #35353a; color: #ececef; padding: 6px 14px; border-radius: 4px; cursor: pointer;">Cancel</button>
+          <button id="save-action-btn" style="background: #46464f; border: none; color: #fff; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;">Save Action</button>
         </div>
       </div>
+    </div>
+
+    <!-- Structures JSON Editor Modal -->
+    <div id="edit-structure-modal" style="position:fixed;inset:0;background:rgba(10,10,12,0.72);display:none;align-items:center;justify-content:center;z-index:10000;">
+        <div style="background:#222224;width:640px;max-width:92vw;padding:24px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:14px;color:#fff;">
+            <div style="font-size:16px;font-weight:700;border-bottom:1px solid #35353a;padding-bottom:10px;" id="structures-edit-title">Edit Structure JSON</div>
+            <textarea id="structures-edit-json" rows="18" spellcheck="false" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#ececef;padding:10px 12px;border-radius:5px;font-size:12px;font-family:Consolas,monospace;resize:vertical;"></textarea>
+            <div id="structures-edit-error" style="display:none;background:rgba(168,36,36,0.15);border:1px solid #a82424;color:#ff6b6b;padding:8px 12px;border-radius:4px;font-size:11px;font-family:monospace;white-space:pre-wrap;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button id="structures-edit-cancel" style="background:#3a3a42;border:1px solid #52525c;color:#ececef;padding:8px 16px;border-radius:5px;cursor:pointer;">Cancel</button>
+                <button id="structures-edit-save" style="background:#237a3b;border:1px solid #2ea04d;color:#ffffff;padding:8px 16px;border-radius:5px;cursor:pointer;font-weight:600;">Save JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structures Rename Modal -->
+    <div id="structures-rename-modal" style="position:fixed;inset:0;background:rgba(10,10,12,0.72);display:none;align-items:center;justify-content:center;z-index:10000;">
+        <div style="background:#222224;width:420px;max-width:92vw;padding:24px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:14px;color:#fff;">
+            <div style="font-size:16px;font-weight:700;border-bottom:1px solid #35353a;padding-bottom:10px;">Rename Structure</div>
+            <input type="text" id="structures-rename-input" placeholder="Structure name" style="width:100%;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 12px;border-radius:5px;font-size:13px;" />
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button id="structures-rename-cancel" style="background:#3a3a42;border:1px solid #52525c;color:#ececef;padding:8px 16px;border-radius:5px;cursor:pointer;">Cancel</button>
+                <button id="structures-rename-confirm" style="background:#237a3b;border:1px solid #2ea04d;color:#ffffff;padding:8px 16px;border-radius:5px;cursor:pointer;font-weight:600;">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structures Pick (Import From Active Bot) Modal -->
+    <div id="structures-pick-modal" style="position:fixed;inset:0;background:rgba(10,10,12,0.72);display:none;align-items:center;justify-content:center;z-index:10000;">
+        <div style="background:#222224;width:520px;max-width:92vw;padding:24px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:14px;color:#fff;">
+            <div style="font-size:16px;font-weight:700;border-bottom:1px solid #35353a;padding-bottom:10px;" id="structures-pick-title">Import From Active Bot</div>
+            <div id="structures-pick-list" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button id="structures-pick-cancel" style="background:#3a3a42;border:1px solid #52525c;color:#ececef;padding:8px 16px;border-radius:5px;cursor:pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Studio Launcher / Welcome Home Screen -->
+    <div id="studio-home-screen" class="studio-launcher">
+        <div class="launcher-shell">
+            <!-- Left Navigation Rail -->
+            <aside class="launcher-rail">
+                <div class="launcher-brand">
+                    <img src="icon.png" class="launcher-logo" onerror="this.style.display='none'" />
+                    <div>
+                        <div class="launcher-title">Discord Bot Studio</div>
+                        <div class="launcher-badge">v1.0 • Studio Edition</div>
+                    </div>
+                </div>
+
+                <div class="launcher-section">
+                    <div class="launcher-section-label">Start</div>
+                    <button id="home-new-bot-btn" class="launcher-action launcher-action-primary">
+                        <span class="launcher-action-icon">+</span>
+                        <span class="launcher-action-label">Create New Bot</span>
+                    </button>
+                    <button id="menu-import-bot-btn" class="launcher-action">
+                        <span class="launcher-action-icon">🗂</span>
+                        <span class="launcher-action-label">Import Bot (.zip)</span>
+                    </button>
+                    <button id="home-join-coop-btn" class="launcher-action">
+                        <span class="launcher-action-icon">🌐</span>
+                        <span class="launcher-action-label">Join Co-Op Room</span>
+                    </button>
+                </div>
+
+                <div class="launcher-section">
+                    <div class="launcher-section-label">Workspace</div>
+                    <div class="launcher-shortcut" id="shortcut-projects">
+                        <span class="launcher-shortcut-icon">📁</span>
+                        <span class="launcher-shortcut-label">Open Projects Folder</span>
+                    </div>
+                </div>
+
+                <div class="launcher-section">
+                    <div class="launcher-section-label">System Status</div>
+                    <div class="launcher-status">
+                        <div class="launcher-status-row">
+                            <span class="launcher-status-key">Node.js</span>
+                            <span class="launcher-status-val" id="status-node">—</span>
+                        </div>
+                        <div class="launcher-status-row">
+                            <span class="launcher-status-key">Discord.js</span>
+                            <span class="launcher-status-val">v14</span>
+                        </div>
+                        <div class="launcher-status-row">
+                            <span class="launcher-status-key">Total Bots</span>
+                            <span class="launcher-status-val" id="status-bots">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="launcher-footer">
+                    <button id="home-app-settings-btn" class="launcher-action launcher-action-muted">
+                        <span class="launcher-action-icon">⚙</span>
+                        <span class="launcher-action-label">App Settings</span>
+                    </button>
+                    <button id="menu-credits-btn" class="launcher-action launcher-action-muted">
+                        <span class="launcher-action-icon">ⓘ</span>
+                        <span class="launcher-action-label">Credits &amp; Info</span>
+                    </button>
+                    <button id="menu-quit-btn" class="launcher-quit">Close Application</button>
+                </div>
+            </aside>
+
+            <!-- Main Right Content Area -->
+            <section class="launcher-main">
+                <div class="launcher-hero">
+                    <div class="launcher-hero-text">
+                        <div class="launcher-hero-title">Welcome to Discord Bot Studio</div>
+                        <div class="launcher-hero-sub">Select a bot project to open its visual workspace, or create a new bot from scratch.</div>
+                    </div>
+                    <div class="launcher-hero-tools">
+                        <input type="text" id="home-bot-search" class="launcher-search" placeholder="Search Bots..." />
+                        <span id="home-bot-count" class="launcher-count">0 Total Bots</span>
+                    </div>
+                </div>
+
+                <div class="launcher-quickstart">
+                    <div class="launcher-qs-card" id="qs-new-bot">
+                        <div class="launcher-qs-icon">🤖</div>
+                        <div class="launcher-qs-title">New Bot Project</div>
+                        <div class="launcher-qs-desc">Spin up a fresh Discord.js bot with commands, events, and database.</div>
+                    </div>
+                    <div class="launcher-qs-card" id="qs-import-bot">
+                        <div class="launcher-qs-icon">📦</div>
+                        <div class="launcher-qs-title">Import Existing Bot</div>
+                        <div class="launcher-qs-desc">Load an exported Discord Bot Studio .zip archive.</div>
+                    </div>
+                    <div class="launcher-qs-card" id="qs-overview">
+                        <div class="launcher-qs-icon">📋</div>
+                        <div class="launcher-qs-title">Studio Overview</div>
+                        <div class="launcher-qs-desc">View version details, shortcuts (Ctrl+Shift+I), and credits.</div>
+                    </div>
+                </div>
+
+                <div class="launcher-projects-head">
+                    <div class="launcher-projects-title">Your Bot Projects</div>
+                </div>
+                <div id="home-bots-grid" class="launcher-grid"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Co-Op Session Modal -->
+    <div id="coop-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:10000;">
+        <div style="background:#222224;width:460px;max-width:92vw;padding:22px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:16px;color:#fff;">
+            <div style="font-size:16px;font-weight:700;border-bottom:1px solid #35353a;padding-bottom:10px;">Multiplayer Co-Op</div>
+            <div>
+                <button id="coop-host-btn" style="width:100%;background:#237a3b;border:1px solid #2ea04d;color:#fff;padding:10px 14px;border-radius:5px;font-weight:700;cursor:pointer;">Host Session</button>
+                <div id="coop-room-display" style="display:none;margin-top:10px;background:#1b1b1d;border:1px solid #35353a;border-radius:5px;padding:12px;align-items:center;justify-content:space-between;gap:10px;">
+                    <div style="font-size:13px;">Room Code: <span id="coop-room-code" style="font-family:Consolas,monospace;color:#4ade80;font-weight:700;">—</span></div>
+                    <button id="coop-copy-code-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Copy Room Code</button>
+                </div>
+            </div>
+            <div style="border-top:1px solid #35353a;padding-top:12px;">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#9a9aa2;margin-bottom:6px;">Join Session</div>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="coop-join-input" placeholder="DBS-XXXX" style="flex:1;box-sizing:border-box;background:#1b1b1d;border:1px solid #35353a;color:#fff;padding:8px 10px;border-radius:5px;font-size:13px;font-family:Consolas,monospace;" />
+                    <button id="coop-join-btn" style="background:#46464f;border:none;color:#fff;padding:8px 16px;border-radius:5px;font-weight:600;cursor:pointer;">Connect</button>
+                </div>
+            </div>
+            <div id="coop-collaborators" style="font-size:12px;color:#9a9aa2;"></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+                <button id="coop-stop-btn" style="background:#a82424;border:1px solid #c62828;color:#fff;padding:8px 16px;border-radius:5px;font-weight:700;cursor:pointer;">Stop Hosting / Disconnect</button>
+                <button id="coop-close-btn" style="background:#3a3a42;border:1px solid #52525c;color:#ececef;padding:8px 16px;border-radius:5px;cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generated Code Viewer Modal -->
+    <div id="code-viewer-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;align-items:center;justify-content:center;z-index:10000;">
+        <div style="background:#222224;width:840px;max-width:92vw;padding:20px;border-radius:6px;border:1px solid #35353a;display:flex;flex-direction:column;gap:12px;color:#fff;max-height:86vh;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #35353a;padding-bottom:10px;">
+                <div style="font-size:15px;font-weight:700;">Generated Discord.js Code</div>
+                <div style="display:flex;gap:8px;">
+                    <button id="copy-code-btn" style="background:#29292c;border:1px solid #474747;color:#fff;padding:6px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;">Copy Code</button>
+                    <button id="close-code-viewer-btn" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">×</button>
+                </div>
+            </div>
+            <pre id="code-viewer-content" style="margin:0;flex:1;overflow:auto;background:#1b1b1d;border:1px solid #35353a;border-radius:5px;padding:12px;font-family:Consolas,monospace;font-size:12px;color:#4ade80;white-space:pre;"></pre>
+        </div>
+    </div>
+
+    <!-- App Settings Full Page -->
+    <div id="app-settings-page" style="position:fixed;top:36px;left:0;right:0;bottom:0;z-index:9500;display:none;background:#18181b;">
+        <div class="app-settings-shell">
+            <aside class="app-settings-sidebar">
+                <button id="app-settings-cancel-btn" class="as-back-btn">← Back</button>
+                <div class="sidebar-label">App Settings</div>
+                <nav class="app-settings-nav">
+                    <button class="as-tab active" data-as-tab="profile">Profile &amp; Co-Op</button>
+                    <button class="as-tab" data-as-tab="general">General &amp; Startup</button>
+                    <button class="as-tab" data-as-tab="updates">Software Updates</button>
+                </nav>
+            </aside>
+            <main class="app-settings-main">
+                <section class="as-panel active" data-as-panel="profile">
+                    <div class="as-card">
+                        <div class="as-card-title">Profile &amp; Co-Op</div>
+                        <label class="as-field">Display Name / Co-Op Username
+                            <input type="text" id="app-set-display-name" placeholder="Your name (used in co-op sessions)" />
+                        </label>
+                    </div>
+                </section>
+                <section class="as-panel" data-as-panel="general">
+                    <div class="as-card">
+                        <div class="as-card-title">General &amp; Startup</div>
+                        <label class="as-check"><input type="checkbox" id="app-set-auto-open" /> Auto-Open Last Bot on Startup</label>
+                        <div class="as-readout">Workspace Path: <span id="app-set-workspace-path">Projects/</span></div>
+                    </div>
+                </section>
+                <section class="as-panel" data-as-panel="updates">
+                    <div class="as-card">
+                        <div class="as-card-title">Software Updates</div>
+                        <div class="as-readout">Current Version: <span id="app-set-version">v1.0.0</span></div>
+                        <div class="as-readout">Release: West-Development/Discord-Bot-Studio</div>
+                        <div style="display:flex;gap:8px;margin-top:6px;">
+                            <button id="app-set-check-updates-btn" class="as-btn-secondary">Check for Updates</button>
+                        </div>
+                        <div id="app-set-update-status" class="as-readout">Up to date</div>
+                    </div>
+                </section>
+                <div class="as-actions">
+                    <button id="app-settings-save-btn" class="as-btn-primary">Save App Settings</button>
+                </div>
+                <div id="app-settings-banner" style="display:none;"></div>
+            </main>
+        </div>
     </div>
 
     <!-- Renderer Scripts -->
     <script src="renderer/bots.js"></script>
     <script src="renderer/console.js"></script>
     <script src="renderer/action-modal.js"></script>
+    <script src="renderer/action-table-tools.js"></script>
     <script src="renderer/commands.js"></script>
     <script src="renderer/boot.js"></script>
     <script src="renderer/state.js"></script>
 <script src="renderer/events.js"></script>
+<script src="renderer/database-builder.js"></script>
+<script src="renderer/structures.js"></script>
+<script src="renderer/deploy.js"></script>
+<script src="renderer/library.js"></script>
+<script src="renderer/app-settings.js"></script>
+<script src="renderer/coop.js"></script>
+<script>
+  (function () {
+    function currentBotName() {
+      if (window.coopSession && window.coopSession.isGuest) return window.coopSession.botName || 'Co-Op Bot';
+      var sel = document.getElementById('bot-selector');
+      if (sel && sel.value) {
+        var opt = sel.options[sel.selectedIndex];
+        return (opt && opt.textContent) || sel.value;
+      }
+      return 'Workspace';
+    }
+    function refreshHeading(tab) {
+      var title = document.getElementById('page-title');
+      var crumb = document.getElementById('page-breadcrumb');
+      var active = document.querySelector('.nav-item.active .nav-text');
+      var label = tab || (active && active.textContent) || 'Console';
+      if (title) title.textContent = label;
+      if (crumb) crumb.textContent = currentBotName() + ' / ' + label;
+      var av = document.getElementById('sidebar-bot-avatar');
+      if (av) {
+        var img = av.querySelector('img');
+        if (img) {
+          if (window.coopSession && window.coopSession.isGuest && window.coopSession.botIconDataUrl) {
+            img.style.display = '';
+            img.src = window.coopSession.botIconDataUrl;
+          } else {
+            var sel = document.getElementById('bot-selector');
+            var key = sel && sel.value;
+            var bots = (window.appState && window.appState.botsData) || {};
+            var b = key ? bots[key] : null;
+            if (b && b.icon && b.icon !== '🤖') {
+              img.style.display = '';
+              img.src = '../Projects/' + key + '/' + b.icon + '?t=' + Date.now();
+            } else {
+              img.style.display = '';
+              img.src = 'icon.png';
+            }
+          }
+        }
+      }
+    }
+    window.refreshStudioHeading = refreshHeading;
+    document.addEventListener('click', function (e) {
+      var nav = e.target.closest('.nav-item');
+      if (nav) refreshHeading(nav.getAttribute('data-tab'));
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'bot-selector') refreshHeading();
+    });
+    document.addEventListener('DOMContentLoaded', function () { refreshHeading('console'); });
+    refreshHeading('console');
+  })();
+</script>
 </body>
 </html>

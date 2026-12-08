@@ -1,0 +1,445 @@
+{
+  "id": "support-tickets_events",
+  "slug": "support-tickets",
+  "name": "support-tickets",
+  "description": "Posts a Support Center panel with an Open Ticket button that opens a category dropdown (General, Staff, Management), creates a private ticket channel, and posts a full Ticket Info embed with Close Ticket.",
+  "kind": "event",
+  "category": "events",
+  "tags": [
+    "Developer"
+  ],
+  "actions": [
+    {
+      "type": "ready",
+      "label": "Bot Online / Startup",
+      "data": {},
+      "summary": "Posts main ticket panel on startup"
+    },
+    {
+      "type": "send_role_buttons",
+      "label": "Button Panel Container",
+      "data": {
+        "channelId": "",
+        "title": "Support Center",
+        "message": "Need help from our team? Click **Open Ticket** below and select the category that matches your inquiry.",
+        "color": "#2b82d9",
+        "sendNewMessage": false
+      },
+      "summary": "title: Support Center | color: #2b82d9"
+    },
+    {
+      "type": "ui_button",
+      "label": "Button (Dropdown Container)",
+      "data": {
+        "label": "Open Ticket",
+        "style": "Primary",
+        "emoji": "🎫"
+      },
+      "summary": "label: Open Ticket | style: Primary"
+    },
+    {
+      "type": "send_dropdown_menu",
+      "label": "Dropdown Panel Container",
+      "data": {
+        "channelId": "",
+        "title": "Select a Ticket Category",
+        "message": "Choose a department below to open your private support ticket:",
+        "placeholder": "Select ticket type (General, Staff, Management)...",
+        "color": "#2b82d9"
+      },
+      "summary": "title: Select a Ticket Category"
+    },
+    {
+      "type": "ui_dropdown_option",
+      "label": "Dropdown Option (Container)",
+      "data": {
+        "label": "General Support",
+        "value": "general",
+        "description": "General questions, help, or account assistance"
+      },
+      "summary": "label: General Support | value: general"
+    },
+    {
+      "type": "create_ticket_channel",
+      "label": "Create Private Ticket / Channel",
+      "data": {
+        "channelName": "general-{author.name}",
+        "categoryId": "",
+        "staffRoleIds": "",
+        "channelType": "text",
+        "topic": ""
+      },
+      "summary": "channelName: general-{author.name}"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "content": "{author}",
+        "color": "#22c55e",
+        "ephemeral": false,
+        "skipIfExists": false
+      },
+      "summary": "channelId: {created_channel_id} | content: {author}"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "General Support Ticket",
+        "url": ""
+      },
+      "summary": "title: General Support Ticket"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "Welcome {author}! Please explain what you need help with below and our support team will assist you shortly.",
+        "ephemeral": false
+      },
+      "summary": "message: Welcome {author}! Please explain what you need help with..."
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Opened By",
+        "value": "{author} (`{author.id}`)",
+        "inline": true
+      },
+      "summary": "Opened By: {author}"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Category",
+        "value": "General Support",
+        "inline": true
+      },
+      "summary": "Category: General Support"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Required Staff",
+        "value": "Support Team",
+        "inline": true
+      },
+      "summary": "Required Staff: Support Team"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server} • Ticket System",
+        "iconUrl": "{server.icon}"
+      },
+      "summary": "text: {server} • Ticket System"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    },
+    {
+      "type": "send_role_buttons",
+      "label": "Button Panel Container",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "title": "Ticket Controls",
+        "message": "Click **Close Ticket** once your issue has been resolved.",
+        "color": "#ef4444",
+        "sendNewMessage": true
+      },
+      "summary": "channelId: {created_channel_id} | title: Ticket Controls"
+    },
+    {
+      "type": "ui_button",
+      "label": "Button (Dropdown Container)",
+      "data": {
+        "label": "Close Ticket",
+        "style": "Danger",
+        "emoji": "🔒"
+      },
+      "summary": "label: Close Ticket | style: Danger"
+    },
+    {
+      "type": "delete_channel",
+      "label": "Delete / Close Channel",
+      "data": {
+        "channelId": "",
+        "delaySeconds": 5
+      },
+      "summary": "delaySeconds: 5"
+    },
+    {
+      "type": "ui_dropdown_option",
+      "label": "Dropdown Option (Container)",
+      "data": {
+        "label": "Staff Support",
+        "value": "staff",
+        "description": "Report an issue, appeal, or speak directly with Staff"
+      },
+      "summary": "label: Staff Support | value: staff"
+    },
+    {
+      "type": "create_ticket_channel",
+      "label": "Create Private Ticket / Channel",
+      "data": {
+        "channelName": "staff-{author.name}",
+        "categoryId": "",
+        "staffRoleIds": "",
+        "channelType": "text",
+        "topic": ""
+      },
+      "summary": "channelName: staff-{author.name}"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "content": "{author}",
+        "color": "#f59e0b",
+        "ephemeral": false,
+        "skipIfExists": false
+      },
+      "summary": "channelId: {created_channel_id} | content: {author}"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Staff Support Ticket",
+        "url": ""
+      },
+      "summary": "title: Staff Support Ticket"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "Welcome {author}! A Staff member has been notified and will review your inquiry shortly.",
+        "ephemeral": false
+      },
+      "summary": "message: Welcome {author}! A Staff member has been notified..."
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Opened By",
+        "value": "{author} (`{author.id}`)",
+        "inline": true
+      },
+      "summary": "Opened By: {author}"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Category",
+        "value": "Staff Support",
+        "inline": true
+      },
+      "summary": "Category: Staff Support"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Required Staff",
+        "value": "Staff Team",
+        "inline": true
+      },
+      "summary": "Required Staff: Staff Team"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server} • Ticket System",
+        "iconUrl": "{server.icon}"
+      },
+      "summary": "text: {server} • Ticket System"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    },
+    {
+      "type": "send_role_buttons",
+      "label": "Button Panel Container",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "title": "Ticket Controls",
+        "message": "Click **Close Ticket** once your issue has been resolved.",
+        "color": "#ef4444",
+        "sendNewMessage": true
+      },
+      "summary": "channelId: {created_channel_id} | title: Ticket Controls"
+    },
+    {
+      "type": "ui_button",
+      "label": "Button (Dropdown Container)",
+      "data": {
+        "label": "Close Ticket",
+        "style": "Danger",
+        "emoji": "🔒"
+      },
+      "summary": "label: Close Ticket | style: Danger"
+    },
+    {
+      "type": "delete_channel",
+      "label": "Delete / Close Channel",
+      "data": {
+        "channelId": "",
+        "delaySeconds": 5
+      },
+      "summary": "delaySeconds: 5"
+    },
+    {
+      "type": "ui_dropdown_option",
+      "label": "Dropdown Option (Container)",
+      "data": {
+        "label": "Management",
+        "value": "management",
+        "description": "Partnerships, billing, or upper management inquiries"
+      },
+      "summary": "label: Management | value: management"
+    },
+    {
+      "type": "create_ticket_channel",
+      "label": "Create Private Ticket / Channel",
+      "data": {
+        "channelName": "mgmt-{author.name}",
+        "categoryId": "",
+        "staffRoleIds": "",
+        "channelType": "text",
+        "topic": ""
+      },
+      "summary": "channelName: mgmt-{author.name}"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "content": "{author}",
+        "color": "#ef4444",
+        "ephemeral": false,
+        "skipIfExists": false
+      },
+      "summary": "channelId: {created_channel_id} | content: {author}"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Management Ticket",
+        "url": ""
+      },
+      "summary": "title: Management Ticket"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "Welcome {author}! This ticket is restricted to **Management**. Please describe your inquiry below.",
+        "ephemeral": false
+      },
+      "summary": "message: Welcome {author}! This ticket is restricted to Management..."
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Opened By",
+        "value": "{author} (`{author.id}`)",
+        "inline": true
+      },
+      "summary": "Opened By: {author}"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Category",
+        "value": "Management",
+        "inline": true
+      },
+      "summary": "Category: Management"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Required Staff",
+        "value": "Management Team",
+        "inline": true
+      },
+      "summary": "Required Staff: Management Team"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server} • Ticket System",
+        "iconUrl": "{server.icon}"
+      },
+      "summary": "text: {server} • Ticket System"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    },
+    {
+      "type": "send_role_buttons",
+      "label": "Button Panel Container",
+      "data": {
+        "channelId": "{created_channel_id}",
+        "title": "Ticket Controls",
+        "message": "Click **Close Ticket** once your issue has been resolved.",
+        "color": "#ef4444",
+        "sendNewMessage": true
+      },
+      "summary": "channelId: {created_channel_id} | title: Ticket Controls"
+    },
+    {
+      "type": "ui_button",
+      "label": "Button (Dropdown Container)",
+      "data": {
+        "label": "Close Ticket",
+        "style": "Danger",
+        "emoji": "🔒"
+      },
+      "summary": "label: Close Ticket | style: Danger"
+    },
+    {
+      "type": "delete_channel",
+      "label": "Delete / Close Channel",
+      "data": {
+        "channelId": "",
+        "delaySeconds": 5
+      },
+      "summary": "delaySeconds: 5"
+    }
+  ],
+  "owned": true,
+  "libraryId": "support-tickets"
+}

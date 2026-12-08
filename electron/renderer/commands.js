@@ -2,12 +2,12 @@
   let expandedTriggers = {};
   let dragStartIdx = null;
   let dragGroupCount = 1;
-
+  let commandFilter = '';
   function getCommandContainerSpan(actions, startIdx) {
     const ROOT_TRIGGERS = ['slash_command', 'prefix_command'];
-    const EMBED_PARTS = ['embed_title', 'send_message', 'embed_field', 'embed_media', 'embed_footer', 'embed_timestamp'];
+    const EMBED_PARTS = ['embed_title', 'send_message', 'embed_field', 'embed_media', 'embed_footer', 'embed_timestamp', 'embed_author', 'embed_banner'];
     const t = actions[startIdx]?.type;
-    if (!['slash_command', 'prefix_command', 'send_dm', 'create_embed'].includes(t)) return 1;
+    if (![...ROOT_TRIGGERS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed', 'send_dropdown_menu', 'ui_dropdown_option', 'if_else'].includes(t)) return 1;
 
     let count = 1;
     for (let i = startIdx + 1; i < actions.length; i++) {
@@ -15,7 +15,15 @@
       if (t === 'create_embed') {
         if (!EMBED_PARTS.includes(nt)) break;
       } else if (t === 'send_dm') {
-        if (ROOT_TRIGGERS.includes(nt) || nt === 'send_dm' || (nt !== 'create_embed' && !EMBED_PARTS.includes(nt))) break;
+        if (ROOT_TRIGGERS.includes(nt) || nt === 'send_dm' || nt === 'send_role_buttons' || nt === 'ui_button' || nt === 'send_dropdown_menu' || (nt !== 'create_embed' && !EMBED_PARTS.includes(nt))) break;
+      } else if (t === 'ui_button') {
+        if (ROOT_TRIGGERS.includes(nt) || nt === 'send_role_buttons' || nt === 'ui_button') break;
+      } else if (t === 'send_role_buttons') {
+        if (ROOT_TRIGGERS.includes(nt) || nt === 'send_role_buttons') break;
+      } else if (t === 'send_dropdown_menu') {
+        if (ROOT_TRIGGERS.includes(nt) || nt === 'send_dropdown_menu' || nt === 'ui_dropdown_option') { if (nt === 'ui_dropdown_option') { count++; continue; } break; }
+      } else if (t === 'ui_dropdown_option') {
+        if (ROOT_TRIGGERS.includes(nt) || nt === 'ui_dropdown_option') break;
       } else if (ROOT_TRIGGERS.includes(t)) {
         if (ROOT_TRIGGERS.includes(nt)) break;
       }
@@ -44,6 +52,31 @@
 
     const defs = await window.ipcRenderer.invoke('get-action-definitions');
     window.actionDefinitions = Array.isArray(defs) ? defs : [];
+    window.CATEGORY_COLORS = {
+      'Triggers': '#60a5fa',
+      'Event Triggers': '#60a5fa',
+      'Interaction Triggers': '#60a5fa',
+      'Arguments': '#22d3ee',
+      'Messaging': '#fbbf24',
+      'Interactive UI': '#34d399',
+      'Permissions & Roles': '#c084fc',
+      'Moderation & Security': '#f87171',
+      'Auto-Mod & Messages': '#fb923c',
+      'Tickets & Channels': '#2dd4bf',
+      'Voice & Audio': '#818cf8',
+      'Database & Variables': '#f472b6',
+      'Logic & Math': '#a3e635',
+      'Bot & System': '#facc15',
+      'Giveaways': '#fb7185',
+      'Levels / XP': '#a78bfa',
+      'Reminders': '#6ee7b7',
+      'Invites': '#fb7185',
+      'Threads': '#a78bfa',
+      'Forums': '#6ee7b7',
+      'Stage': '#fb7185',
+      'Members': '#6ee7b7',
+      'General': '#94a3b8',
+    };
 
     const loaded = await window.ipcRenderer.invoke('get-commands', state.currentBot);
     state.commands = Array.isArray(loaded) ? loaded : Object.values(loaded || {});
@@ -85,6 +118,7 @@
     renderCommandList();
     window.renderActionTable();
   }
+  window.openCommandEditor = openCommandEditor;
 
   window.renderCommandList = function () {
     const state = getAppState();
@@ -93,17 +127,23 @@
     listEl.style.cssText = 'display: flex; flex-direction: column; gap: 3px; padding: 6px; width: 100%; flex: 1 1 auto; min-height: 0; max-height: calc(100vh - 140px); overflow-y: auto; overflow-x: hidden; box-sizing: border-box;';
     listEl.innerHTML = '';
 
-    state.commands.forEach((cmd, idx) => {
+    const filteredCommands = state.commands.filter((cmd) => {
+      const q = commandFilter.toLowerCase();
+      return String(cmd.name || '').toLowerCase().includes(q) || String(cmd.description || '').toLowerCase().includes(q);
+    });
+
+    filteredCommands.forEach((cmd, idx) => {
       const row = document.createElement('div');
       const isActive = state.selectedCommand === idx;
       row.className = 'command-item';
       row.style.cssText = `
         display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
-        width: 100% !important; box-sizing: border-box !important; padding: 6px 10px !important; margin: 0 !important;
-        border-radius: 4px !important; cursor: pointer !important; gap: 8px !important; font-size: 13px !important;
-        border: 1px solid ${isActive ? '#7a7a7a' : '#444444'} !important;
-        background: ${isActive ? '#4d4d4d' : '#343434'} !important;
-        color: ${isActive ? '#ffffff' : '#cbd5e1'} !important;
+        width: 100% !important; box-sizing: border-box !important; padding: 7px 10px !important; margin: 0 0 4px 0 !important;
+        border-radius: 7px !important; cursor: pointer !important; gap: 8px !important; font-size: 13px !important;
+        border: 1px solid ${isActive ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.06)'} !important;
+        border-left: 3px solid ${isActive ? '#22c55e' : 'transparent'} !important;
+        background: ${isActive ? '#27272e' : '#1e1e22'} !important;
+        color: ${isActive ? '#ffffff' : '#e4e4e7'} !important;
       `;
 
       const titleSpan = document.createElement('span');
@@ -114,7 +154,7 @@
         const input = document.createElement('input');
         input.type = 'text';
         input.value = cmd.name || `command_${idx + 1}`;
-        input.style.cssText = 'width: 100%; background: #181a1d; color: #fff; border: 1px solid #2b82d9; border-radius: 3px; padding: 2px 6px; font-size: 13px; outline: none;';
+        input.style.cssText = 'width: 100%; background: #1b1b1d; color: #fff; border: 1px solid #4a4a52; border-radius: 3px; padding: 2px 6px; font-size: 13px; outline: none;';
         
         let committed = false;
         const commitRename = async () => {
@@ -158,9 +198,9 @@
       const delBtn = document.createElement('button');
       delBtn.textContent = '×';
       delBtn.title = 'Delete Command';
-      delBtn.style.cssText = 'flex: 0 0 auto !important; margin-left: auto !important; background: transparent !important; border: none !important; color: #cbd5e1 !important; font-size: 16px !important; line-height: 1 !important; padding: 2px 6px !important; cursor: pointer !important; border-radius: 3px !important;';
+      delBtn.style.cssText = 'flex: 0 0 auto !important; margin-left: auto !important; background: transparent !important; border: none !important; color: #a1a1aa !important; font-size: 16px !important; line-height: 1 !important; padding: 2px 6px !important; cursor: pointer !important; border-radius: 3px !important;';
       delBtn.onmouseenter = () => { delBtn.style.background = '#c72e2e'; delBtn.style.color = '#fff'; };
-      delBtn.onmouseleave = () => { delBtn.style.background = 'transparent'; delBtn.style.color = '#cbd5e1'; };
+      delBtn.onmouseleave = () => { delBtn.style.background = 'transparent'; delBtn.style.color = '#a1a1aa'; };
       delBtn.onclick = async (e) => {
         e.stopPropagation();
         if (!(await window.studioConfirm(`Delete command "${cmd.name || 'unnamed'}"?`, 'Delete Command', 'Delete', true))) return;
@@ -258,22 +298,32 @@
 
       const depth = parents.length;
       const tr = document.createElement('tr');
+      tr.dataset.aidx = aIdx;
       const isSelected = state.selectedActionIdx === aIdx;
       const depthBg = ['#2d2d32', '#29292e', '#25252a', '#212126', '#1e1e23'];
-      const depthBorder = ['#60a5fa', '#c084fc', '#34d399', '#fbbf24', '#f472b6'];
 
-      tr.style.cssText = `cursor:pointer;background:${isSelected ? '#43434b' : (depthBg[depth] || '#1e1e23')} !important;border-left:4px solid ${depthBorder[depth] || '#f472b6'} !important;`;
+      const catDef = (window.actionDefinitions || []).find((d) => d.id === action.type);
+      const catColor = window.CATEGORY_COLORS && catDef?.category ? window.CATEGORY_COLORS[catDef.category] : '#94a3b8';
+
+      tr.style.cssText = `cursor:pointer;background:${isSelected ? '#43434b' : (depthBg[depth] || '#1e1e23')} !important;border-left:4px solid ${catColor} !important;`;
 
       tr.draggable = true;
       tr.ondragstart = (e) => {
         dragStartIdx = aIdx;
-        dragGroupCount = e.ctrlKey ? getCommandContainerSpan(cmdData.actions, aIdx) : 1;
+        dragGroupCount = (e.ctrlKey || e.shiftKey) ? getCommandContainerSpan(cmdData.actions, aIdx) : 1;
         e.dataTransfer.effectAllowed = 'move';
         tr.style.opacity = '0.45';
+        if (dragGroupCount > 1) {
+          tbody.querySelectorAll('tr[data-aidx]').forEach((r) => {
+            const ri = Number(r.getAttribute('data-aidx'));
+            if (ri >= aIdx && ri < aIdx + dragGroupCount) r.classList.add('action-row-dragging');
+          });
+        }
       };
       tr.ondragend = () => {
         dragStartIdx = null;
         dragGroupCount = 1;
+        tbody.querySelectorAll('.action-row-dragging').forEach((r) => r.classList.remove('action-row-dragging'));
         window.renderActionTable();
       };
       tr.ondragover = (e) => {
@@ -407,7 +457,7 @@
 
       const editBtn = document.createElement('button');
       editBtn.textContent = 'Edit';
-      editBtn.style.cssText = 'background:#2b82d9;color:#fff;border:none;padding:3px 8px;border-radius:3px;font-size:11px;cursor:pointer;';
+      editBtn.style.cssText = 'background:#46464f;color:#fff;border:none;padding:3px 8px;border-radius:3px;font-size:11px;cursor:pointer;';
       editBtn.onclick = (e) => {
         e.stopPropagation();
         if (typeof window.openActionModal === 'function') window.openActionModal(aIdx);
@@ -442,8 +492,12 @@
       actions: []
     };
     state.commands.push(newCmd);
-openCommandEditor(state.commands.length - 1);
-});
+  openCommandEditor(state.commands.length - 1);
+  });
+  document.getElementById('command-search')?.addEventListener('input', (e) => {
+    commandFilter = e.target.value;
+    window.renderCommandList();
+  });
 // + Add Action Button
 document.getElementById('add-action-btn')?.addEventListener('click', () => {
 const state = getAppState();
@@ -485,6 +539,117 @@ state.commands[cIdx].actions.splice(aIdx, 1);
 state.selectedActionIdx = -1;
 window.renderActionTable();
 };
+
+// Indent / Outdent helpers for Commands action table
+const CMD_ROOTS = ['slash_command', 'prefix_command'];
+const CMD_CONTAINERS = ['slash_command', 'prefix_command', 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed', 'if_condition', 'repeat_loop'];
+const CMD_EMBED_PARTS = ['embed_title', 'send_message', 'embed_field', 'embed_media', 'embed_footer', 'embed_timestamp'];
+
+function getCmdDepth(actions, aIdx) {
+  let rootIdx = null, panelIdx = null, btnIdx = null, dmIdx = null, embedIdx = null;
+  for (let i = 0; i < aIdx; i++) {
+    const t = actions[i]?.type;
+    const isRoot = CMD_ROOTS.includes(t);
+    const isPanel = t === 'send_role_buttons';
+    const isBtn = t === 'ui_button';
+    const isDm = t === 'send_dm';
+    const isEmbed = t === 'create_embed';
+    const isEmbedPart = CMD_EMBED_PARTS.includes(t);
+    const isContainer = isRoot || isPanel || isBtn || isDm || isEmbed;
+    if (isRoot) { rootIdx = i; panelIdx = null; btnIdx = null; dmIdx = null; embedIdx = null; }
+    else if (isPanel) { panelIdx = i; btnIdx = null; dmIdx = null; embedIdx = null; }
+    else if (isBtn) { btnIdx = i; dmIdx = null; embedIdx = null; }
+    else if (isDm) { dmIdx = i; embedIdx = null; }
+    else if (isEmbed) { embedIdx = i; }
+    else if (!isEmbedPart) { dmIdx = null; embedIdx = null; if (btnIdx === null) panelIdx = null; }
+  }
+  const t = actions[aIdx]?.type;
+  const isRoot = CMD_ROOTS.includes(t);
+  let depth = 0;
+  if (!isRoot && rootIdx !== null) depth++;
+  if (!isRoot && panelIdx !== null) depth++;
+  if (!isRoot && panelIdx === null && btnIdx !== null) depth++;
+  if (!isRoot && panelIdx === null && btnIdx === null && dmIdx !== null) depth++;
+  if (!isRoot && panelIdx === null && btnIdx === null && dmIdx === null && embedIdx !== null) depth++;
+  return depth;
+}
+
+function findCmdParentContainer(actions, aIdx) {
+  for (let i = aIdx - 1; i >= 0; i--) {
+    if (CMD_CONTAINERS.includes(actions[i]?.type)) return i;
+  }
+  return null;
+}
+
+function findCmdContainerEnd(actions, startIdx) {
+  const t = actions[startIdx]?.type;
+  if (!CMD_CONTAINERS.includes(t)) return startIdx + 1;
+  if (CMD_ROOTS.includes(t)) {
+    for (let i = startIdx + 1; i < actions.length; i++) {
+      if (CMD_ROOTS.includes(actions[i]?.type)) return i;
+    }
+    return actions.length;
+  }
+  if (t === 'create_embed') {
+    for (let i = startIdx + 1; i < actions.length; i++) {
+      if (!CMD_EMBED_PARTS.includes(actions[i]?.type)) return i;
+    }
+    return actions.length;
+  }
+  const stopTypes = new Set([...CMD_ROOTS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed']);
+  let i = startIdx + 1;
+  while (i < actions.length) {
+    const nt = actions[i]?.type;
+    if (stopTypes.has(nt)) return i;
+    if (CMD_CONTAINERS.includes(nt)) {
+      i = findCmdContainerEnd(actions, i);
+      continue;
+    }
+    i++;
+  }
+  return actions.length;
+}
+
+function moveCmdIndent() {
+  const state = getAppState();
+  const cIdx = state.selectedCommand;
+  const aIdx = state.selectedActionIdx;
+  if (cIdx < 0 || aIdx < 0) return;
+  const acts = state.commands[cIdx].actions;
+  const depth = getCmdDepth(acts, aIdx);
+  if (depth === 0) return;
+  const parentIdx = findCmdParentContainer(acts, aIdx);
+  if (parentIdx === null) return;
+  if (aIdx === parentIdx + 1) return;
+  const [moved] = acts.splice(aIdx, 1);
+  const insertAt = parentIdx + 1;
+  acts.splice(insertAt, 0, moved);
+  state.selectedActionIdx = insertAt;
+  window.renderActionTable();
+}
+
+function moveCmdOutdent() {
+  const state = getAppState();
+  const cIdx = state.selectedCommand;
+  const aIdx = state.selectedActionIdx;
+  if (cIdx < 0 || aIdx < 0) return;
+  const acts = state.commands[cIdx].actions;
+  const depth = getCmdDepth(acts, aIdx);
+  if (depth === 0) return;
+  const parentIdx = findCmdParentContainer(acts, aIdx);
+  if (parentIdx === null) return;
+  const endIdx = findCmdContainerEnd(acts, parentIdx);
+  if (aIdx >= endIdx) return;
+  const [moved] = acts.splice(aIdx, 1);
+  let insertAt = endIdx;
+  if (aIdx < insertAt) insertAt--;
+  acts.splice(insertAt, 0, moved);
+  state.selectedActionIdx = insertAt;
+  window.renderActionTable();
+}
+
+document.getElementById('cmd-indent-btn')?.addEventListener('click', moveCmdIndent);
+document.getElementById('cmd-outdent-btn')?.addEventListener('click', moveCmdOutdent);
 document.getElementById('move-up-btn')?.addEventListener('click', moveUp);
 document.getElementById('move-action-up')?.addEventListener('click', moveUp);
 document.getElementById('move-down-btn')?.addEventListener('click', moveDown);

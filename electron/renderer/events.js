@@ -2,12 +2,13 @@
   let expandedTriggers = {};
   let dragStartIdx = null;
   let dragGroupCount = 1;
+  let eventFilter = '';
 
   function getEventContainerSpan(actions, startIdx) {
     const EVENT_TRIGGERS = ['guildMemberAdd', 'guildMemberRemove', 'guildMemberUpdate', 'guildBanAdd', 'guildBanRemove', 'messageCreate', 'messageUpdate', 'messageDelete', 'channelCreate', 'channelDelete', 'roleCreate', 'roleDelete', 'voiceStateUpdate', 'guildBoost', 'guildBoostRemove', 'ready', 'buttonClick', 'dropdownSelect'];
     const EMBED_PARTS = ['embed_title', 'send_message', 'embed_field', 'embed_media', 'embed_footer', 'embed_timestamp'];
     const t = actions[startIdx]?.type;
-    if (![...EVENT_TRIGGERS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed'].includes(t)) return 1;
+    if (![...EVENT_TRIGGERS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed', 'modalSubmit'].includes(t)) return 1;
 
     let count = 1;
     for (let i = startIdx + 1; i < actions.length; i++) {
@@ -15,11 +16,13 @@
       if (t === 'create_embed') {
         if (!EMBED_PARTS.includes(nt)) break;
       } else if (t === 'send_dm') {
-        if (EVENT_TRIGGERS.includes(nt) || nt === 'send_dm' || nt === 'send_role_buttons' || nt === 'ui_button' || (nt !== 'create_embed' && !EMBED_PARTS.includes(nt))) break;
+        if (EVENT_TRIGGERS.includes(nt) || nt === 'send_dm' || nt === 'send_role_buttons' || nt === 'ui_button' || nt === 'modalSubmit' || (nt !== 'create_embed' && !EMBED_PARTS.includes(nt))) break;
       } else if (t === 'ui_button') {
-        if (EVENT_TRIGGERS.includes(nt) || nt === 'send_role_buttons' || nt === 'ui_button') break;
+        if (EVENT_TRIGGERS.includes(nt) || nt === 'send_role_buttons' || nt === 'ui_button' || nt === 'modalSubmit') break;
       } else if (t === 'send_role_buttons') {
         if (EVENT_TRIGGERS.includes(nt) || nt === 'send_role_buttons') break;
+      } else if (t === 'modalSubmit') {
+        if (EVENT_TRIGGERS.includes(nt) || nt === 'send_role_buttons' || nt === 'ui_button' || nt === 'send_dm' || nt === 'create_embed' || nt === 'modalSubmit') break;
       } else if (EVENT_TRIGGERS.includes(t)) {
         if (EVENT_TRIGGERS.includes(nt)) break;
       }
@@ -50,6 +53,31 @@
 
     const defs = await window.ipcRenderer.invoke('get-event-definitions');
     window.eventDefinitions = Array.isArray(defs) ? defs : [];
+    window.CATEGORY_COLORS = {
+      'Triggers': '#60a5fa',
+      'Event Triggers': '#60a5fa',
+      'Interaction Triggers': '#60a5fa',
+      'Arguments': '#22d3ee',
+      'Messaging': '#fbbf24',
+      'Interactive UI': '#34d399',
+      'Permissions & Roles': '#c084fc',
+      'Moderation & Security': '#f87171',
+      'Auto-Mod & Messages': '#fb923c',
+      'Tickets & Channels': '#2dd4bf',
+      'Voice & Audio': '#818cf8',
+      'Database & Variables': '#f472b6',
+      'Logic & Math': '#a3e635',
+      'Bot & System': '#facc15',
+      'Giveaways': '#fb7185',
+      'Levels / XP': '#a78bfa',
+      'Reminders': '#6ee7b7',
+      'Invites': '#fb7185',
+      'Threads': '#a78bfa',
+      'Forums': '#6ee7b7',
+      'Stage': '#fb7185',
+      'Members': '#6ee7b7',
+      'General': '#94a3b8',
+    };
 
     const loaded = await window.ipcRenderer.invoke('get-events', state.currentBot);
     state.events = Array.isArray(loaded) ? loaded : Object.values(loaded || {});
@@ -89,6 +117,7 @@
     renderEventList();
     window.renderEventActionTable();
   }
+  window.openEventEditor = openEventEditor;
 
   window.renderEventList = function () {
     const state = getAppState();
@@ -97,17 +126,23 @@
     listEl.style.cssText = 'display: flex; flex-direction: column; gap: 3px; padding: 6px; width: 100%; flex: 1 1 auto; min-height: 0; max-height: calc(100vh - 140px); overflow-y: auto; overflow-x: hidden; box-sizing: border-box;';
     listEl.innerHTML = '';
 
-    state.events.forEach((evt, idx) => {
+    const filteredEvents = state.events.filter((evt) => {
+      const q = eventFilter.toLowerCase();
+      return String(evt.name || '').toLowerCase().includes(q);
+    });
+
+    filteredEvents.forEach((evt, idx) => {
       const row = document.createElement('div');
       const isActive = state.selectedEvent === idx;
       row.className = 'event-item';
       row.style.cssText = `
         display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
-        width: 100% !important; box-sizing: border-box !important; padding: 6px 10px !important; margin: 0 !important;
-        border-radius: 4px !important; cursor: pointer !important; gap: 8px !important; font-size: 13px !important;
-        border: 1px solid ${isActive ? '#7a7a7a' : '#444444'} !important;
-        background: ${isActive ? '#4d4d4d' : '#343434'} !important;
-        color: ${isActive ? '#ffffff' : '#cbd5e1'} !important;
+        width: 100% !important; box-sizing: border-box !important; padding: 7px 10px !important; margin: 0 0 4px 0 !important;
+        border-radius: 7px !important; cursor: pointer !important; gap: 8px !important; font-size: 13px !important;
+        border: 1px solid ${isActive ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.06)'} !important;
+        border-left: 3px solid ${isActive ? '#22c55e' : 'transparent'} !important;
+        background: ${isActive ? '#27272e' : '#1e1e22'} !important;
+        color: ${isActive ? '#ffffff' : '#e4e4e7'} !important;
       `;
 
       const titleSpan = document.createElement('span');
@@ -118,7 +153,7 @@
         const input = document.createElement('input');
         input.type = 'text';
         input.value = evt.name || `event_${idx + 1}`;
-        input.style.cssText = 'width: 100%; background: #181a1d; color: #fff; border: 1px solid #2b82d9; border-radius: 3px; padding: 2px 6px; font-size: 13px; outline: none;';
+        input.style.cssText = 'width: 100%; background: #1b1b1d; color: #fff; border: 1px solid #4a4a52; border-radius: 3px; padding: 2px 6px; font-size: 13px; outline: none;';
         let committed = false;
         const commitRename = async () => {
           if (committed) return;
@@ -159,9 +194,9 @@
       const delBtn = document.createElement('button');
       delBtn.textContent = '×';
       delBtn.title = 'Delete Event';
-      delBtn.style.cssText = 'flex: 0 0 auto !important; margin-left: auto !important; background: transparent !important; border: none !important; color: #cbd5e1 !important; font-size: 16px !important; line-height: 1 !important; padding: 2px 6px !important; cursor: pointer !important; border-radius: 3px !important;';
+      delBtn.style.cssText = 'flex: 0 0 auto !important; margin-left: auto !important; background: transparent !important; border: none !important; color: #a1a1aa !important; font-size: 16px !important; line-height: 1 !important; padding: 2px 6px !important; cursor: pointer !important; border-radius: 3px !important;';
       delBtn.onmouseenter = () => { delBtn.style.background = '#c72e2e'; delBtn.style.color = '#fff'; };
-      delBtn.onmouseleave = () => { delBtn.style.background = 'transparent'; delBtn.style.color = '#cbd5e1'; };
+      delBtn.onmouseleave = () => { delBtn.style.background = 'transparent'; delBtn.style.color = '#a1a1aa'; };
       delBtn.onclick = async (e) => {
         e.stopPropagation();
         if (!(await window.studioConfirm(`Delete event "${evt.name || 'unnamed'}"?`, 'Delete Event', 'Delete', true))) return;
@@ -204,6 +239,7 @@
     let btnIdx = null;
     let dmIdx = null;
     let embedIdx = null;
+    let modalIdx = null;
 
     evtData.actions.forEach((action, aIdx) => {
       const t = action.type;
@@ -212,8 +248,9 @@
       const isBtn = t === 'ui_button';
       const isDm = t === 'send_dm';
       const isEmbed = t === 'create_embed';
+      const isModal = t === 'modalSubmit';
       const isEmbedPart = EMBED_PARTS.includes(t);
-      const isContainer = isRoot || isPanel || isBtn || isDm || isEmbed;
+      const isContainer = isRoot || isPanel || isBtn || isDm || isEmbed || isModal;
 
       if (isRoot) {
         rootIdx = aIdx;
@@ -221,20 +258,27 @@
         btnIdx = null;
         dmIdx = null;
         embedIdx = null;
+        modalIdx = null;
       } else if (isPanel) {
         panelIdx = aIdx;
         btnIdx = null;
         dmIdx = null;
         embedIdx = null;
+        modalIdx = null;
       } else if (isBtn) {
         btnIdx = aIdx;
         dmIdx = null;
         embedIdx = null;
+        modalIdx = null;
       } else if (isDm) {
         dmIdx = aIdx;
         embedIdx = null;
+        modalIdx = null;
       } else if (isEmbed) {
         embedIdx = aIdx;
+        modalIdx = null;
+      } else if (isModal) {
+        modalIdx = aIdx;
       } else if (!isEmbedPart) {
         dmIdx = null;
         embedIdx = null;
@@ -251,6 +295,7 @@
       if (!isRoot && !isPanel && !isBtn && btnIdx !== null) parents.push(btnIdx);
       if (!isRoot && !isPanel && !isBtn && !isDm && dmIdx !== null) parents.push(dmIdx);
       if (!isRoot && !isPanel && !isBtn && !isDm && !isEmbed && isEmbedPart && embedIdx !== null) parents.push(embedIdx);
+      if (!isRoot && !isPanel && !isBtn && !isDm && !isEmbed && modalIdx !== null) parents.push(modalIdx);
 
       if (parents.some((pIdx) => expandedTriggers[pIdx] === false)) {
         return;
@@ -258,22 +303,32 @@
 
       const depth = parents.length;
       const tr = document.createElement('tr');
+      tr.dataset.aidx = aIdx;
       const isSelected = state.selectedActionIdx === aIdx;
       const depthBg = ['#2d2d32', '#29292e', '#25252a', '#212126', '#1e1e23'];
-      const depthBorder = ['#60a5fa', '#c084fc', '#34d399', '#fbbf24', '#f472b6'];
 
-      tr.style.cssText = `cursor:pointer;background:${isSelected ? '#43434b' : (depthBg[depth] || '#1e1e23')} !important;border-left:4px solid ${depthBorder[depth] || '#f472b6'} !important;`;
+      const catDef = (window.actionDefinitions || []).find((d) => d.id === action.type) || (window.eventDefinitions || []).find((d) => d.id === action.type);
+      const catColor = window.CATEGORY_COLORS && catDef?.category ? window.CATEGORY_COLORS[catDef.category] : '#94a3b8';
+
+      tr.style.cssText = `cursor:pointer;background:${isSelected ? '#43434b' : (depthBg[depth] || '#1e1e23')} !important;border-left:4px solid ${catColor} !important;`;
 
       tr.draggable = true;
       tr.ondragstart = (e) => {
         dragStartIdx = aIdx;
-        dragGroupCount = e.ctrlKey ? getEventContainerSpan(evtData.actions, aIdx) : 1;
+        dragGroupCount = (e.ctrlKey || e.shiftKey) ? getEventContainerSpan(evtData.actions, aIdx) : 1;
         e.dataTransfer.effectAllowed = 'move';
         tr.style.opacity = '0.45';
+        if (dragGroupCount > 1) {
+          tbody.querySelectorAll('tr[data-aidx]').forEach((r) => {
+            const ri = Number(r.getAttribute('data-aidx'));
+            if (ri >= aIdx && ri < aIdx + dragGroupCount) r.classList.add('action-row-dragging');
+          });
+        }
       };
       tr.ondragend = () => {
         dragStartIdx = null;
         dragGroupCount = 1;
+        tbody.querySelectorAll('.action-row-dragging').forEach((r) => r.classList.remove('action-row-dragging'));
         window.renderEventActionTable();
       };
       tr.ondragover = (e) => {
@@ -397,7 +452,7 @@
 
       const editBtn = document.createElement('button');
       editBtn.textContent = 'Edit';
-      editBtn.style.cssText = 'background:#2b82d9;color:#fff;border:none;padding:3px 8px;border-radius:3px;font-size:11px;cursor:pointer;';
+      editBtn.style.cssText = 'background:#46464f;color:#fff;border:none;padding:3px 8px;border-radius:3px;font-size:11px;cursor:pointer;';
       editBtn.onclick = (e) => {
         e.stopPropagation();
         if (typeof window.openActionModal === 'function') window.openActionModal(aIdx, 'event');
@@ -433,6 +488,10 @@
     openEventEditor(state.events.length - 1);
   });
 
+  document.getElementById('event-search')?.addEventListener('input', (e) => {
+    eventFilter = e.target.value;
+    window.renderEventList();
+  });
   document.getElementById('event-add-action-btn')?.addEventListener('click', () => {
     const state = getAppState();
     if (state.selectedEvent === null || state.selectedEvent < 0) {
@@ -473,8 +532,130 @@
     state.selectedActionIdx = -1;
     window.renderEventActionTable();
   };
+
+  // Indent / Outdent helpers for Events action table
+  const EVT_ROOTS = ['guildMemberAdd', 'guildMemberRemove', 'guildMemberUpdate', 'guildBanAdd', 'guildBanRemove', 'messageCreate', 'messageUpdate', 'messageDelete', 'channelCreate', 'channelDelete', 'roleCreate', 'roleDelete', 'voiceStateUpdate', 'guildBoost', 'guildBoostRemove', 'ready', 'buttonClick', 'dropdownSelect'];
+  const EVT_CONTAINERS = [...EVT_ROOTS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed', 'modalSubmit', 'if_condition', 'repeat_loop'];
+  const EVT_EMBED_PARTS = ['embed_title', 'send_message', 'embed_field', 'embed_media', 'embed_footer', 'embed_timestamp'];
+
+  function getEvtDepth(actions, aIdx) {
+    let rootIdx = null, panelIdx = null, btnIdx = null, dmIdx = null, embedIdx = null, modalIdx = null;
+    for (let i = 0; i < aIdx; i++) {
+      const t = actions[i]?.type;
+      const isRoot = EVT_ROOTS.includes(t);
+      const isPanel = t === 'send_role_buttons';
+      const isBtn = t === 'ui_button';
+      const isDm = t === 'send_dm';
+      const isEmbed = t === 'create_embed';
+      const isModal = t === 'modalSubmit';
+      const isEmbedPart = EVT_EMBED_PARTS.includes(t);
+      const isContainer = isRoot || isPanel || isBtn || isDm || isEmbed || isModal;
+      if (isRoot) { rootIdx = i; panelIdx = null; btnIdx = null; dmIdx = null; embedIdx = null; modalIdx = null; }
+      else if (isPanel) { panelIdx = i; btnIdx = null; dmIdx = null; embedIdx = null; modalIdx = null; }
+      else if (isBtn) { btnIdx = i; dmIdx = null; embedIdx = null; modalIdx = null; }
+      else if (isDm) { dmIdx = i; embedIdx = null; modalIdx = null; }
+      else if (isEmbed) { embedIdx = i; modalIdx = null; }
+      else if (isModal) { modalIdx = i; }
+      else if (!isEmbedPart) { dmIdx = null; embedIdx = null; if (btnIdx === null) panelIdx = null; }
+    }
+    const t = actions[aIdx]?.type;
+    const isRoot = EVT_ROOTS.includes(t);
+    let depth = 0;
+    if (!isRoot && rootIdx !== null) depth++;
+    if (!isRoot && panelIdx !== null) depth++;
+    if (!isRoot && panelIdx === null && btnIdx !== null) depth++;
+    if (!isRoot && panelIdx === null && btnIdx === null && dmIdx !== null) depth++;
+    if (!isRoot && panelIdx === null && btnIdx === null && dmIdx === null && embedIdx !== null) depth++;
+    if (!isRoot && panelIdx === null && btnIdx === null && dmIdx === null && embedIdx === null && modalIdx !== null) depth++;
+    return depth;
+  }
+
+  function findEvtParentContainer(actions, aIdx) {
+    for (let i = aIdx - 1; i >= 0; i--) {
+      if (EVT_CONTAINERS.includes(actions[i]?.type)) return i;
+    }
+    return null;
+  }
+
+  function findEvtContainerEnd(actions, startIdx) {
+    const t = actions[startIdx]?.type;
+    if (!EVT_CONTAINERS.includes(t)) return startIdx + 1;
+    if (EVT_ROOTS.includes(t)) {
+      for (let i = startIdx + 1; i < actions.length; i++) {
+        if (EVT_ROOTS.includes(actions[i]?.type)) return i;
+      }
+      return actions.length;
+    }
+    if (t === 'create_embed') {
+      for (let i = startIdx + 1; i < actions.length; i++) {
+        if (!EVT_EMBED_PARTS.includes(actions[i]?.type)) return i;
+      }
+      return actions.length;
+    }
+    if (t === 'modalSubmit') {
+      const stopTypes = new Set([...EVT_ROOTS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed', 'modalSubmit']);
+      let i = startIdx + 1;
+      while (i < actions.length) {
+        const nt = actions[i]?.type;
+        if (stopTypes.has(nt)) return i;
+        if (EVT_CONTAINERS.includes(nt)) { i = findEvtContainerEnd(actions, i); continue; }
+        i++;
+      }
+      return actions.length;
+    }
+    const stopTypes = new Set([...EVT_ROOTS, 'send_role_buttons', 'ui_button', 'send_dm', 'create_embed']);
+    let i = startIdx + 1;
+    while (i < actions.length) {
+      const nt = actions[i]?.type;
+      if (stopTypes.has(nt)) return i;
+      if (EVT_CONTAINERS.includes(nt)) { i = findEvtContainerEnd(actions, i); continue; }
+      i++;
+    }
+    return actions.length;
+  }
+
+  function moveEvtIndent() {
+    const state = getAppState();
+    const eIdx = state.selectedEvent;
+    const aIdx = state.selectedActionIdx;
+    if (eIdx < 0 || aIdx < 0) return;
+    const acts = state.events[eIdx].actions;
+    const depth = getEvtDepth(acts, aIdx);
+    if (depth === 0) return;
+    const parentIdx = findEvtParentContainer(acts, aIdx);
+    if (parentIdx === null) return;
+    if (aIdx === parentIdx + 1) return;
+    const [moved] = acts.splice(aIdx, 1);
+    const insertAt = parentIdx + 1;
+    acts.splice(insertAt, 0, moved);
+    state.selectedActionIdx = insertAt;
+    window.renderEventActionTable();
+  }
+
+  function moveEvtOutdent() {
+    const state = getAppState();
+    const eIdx = state.selectedEvent;
+    const aIdx = state.selectedActionIdx;
+    if (eIdx < 0 || aIdx < 0) return;
+    const acts = state.events[eIdx].actions;
+    const depth = getEvtDepth(acts, aIdx);
+    if (depth === 0) return;
+    const parentIdx = findEvtParentContainer(acts, aIdx);
+    if (parentIdx === null) return;
+    const endIdx = findEvtContainerEnd(acts, parentIdx);
+    if (aIdx >= endIdx) return;
+    const [moved] = acts.splice(aIdx, 1);
+    let insertAt = endIdx;
+    if (aIdx < insertAt) insertAt--;
+    acts.splice(insertAt, 0, moved);
+    state.selectedActionIdx = insertAt;
+    window.renderEventActionTable();
+  }
+
   document.getElementById('event-move-up-btn')?.addEventListener('click', moveUp);
   document.getElementById('event-move-down-btn')?.addEventListener('click', moveDown);
+  document.getElementById('event-indent-btn')?.addEventListener('click', moveEvtIndent);
+  document.getElementById('event-outdent-btn')?.addEventListener('click', moveEvtOutdent);
   document.getElementById('event-remove-action-btn')?.addEventListener('click', removeSelectedAction);
 
   document.getElementById('save-event-btn')?.addEventListener('click', async () => {

@@ -1,0 +1,39 @@
+{
+  "name": "server-booster",
+  "description": "Manage server boosting and role assignments",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "guildBoost",
+      "label": "Server Boosted (Started Boosting)",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "add_role",
+      "label": "Add Role",
+      "data": {
+        "roleId": "",
+        "guildId": "1237386920481259601"
+      },
+      "summary": "guildId: 1237386920481259601"
+    },
+    {
+      "type": "guildBoostRemove",
+      "label": "Server Unboosted (Stopped Boosting)",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "remove_role",
+      "label": "Remove Role",
+      "data": {
+        "roleId": "",
+        "guildId": "1237386920481259601"
+      },
+      "summary": "guildId: 1237386920481259601"
+    }
+  ]
+}

@@ -25,9 +25,8 @@ function setupBotIpc(baseDir) {
     fs.mkdirSync(stageDir, { recursive: true });
 
     const sourceDir = path.join(baseDir, 'Projects', folderName);
-    const targetDir = path.join(stageDir, folderName);
     
-    // Simple recursive copy/filter
+    // Simple recursive copy/filter - copy directly to stageDir (root level for PebbleHost)
     const copyRecursive = (src, dest) => {
       fs.mkdirSync(dest, { recursive: true });
       for (const entry of fs.readdirSync(src)) {
@@ -37,18 +36,23 @@ function setupBotIpc(baseDir) {
         if (fs.lstatSync(srcPath).isDirectory()) {
           copyRecursive(srcPath, destPath);
         } else {
-          let content = fs.readFileSync(srcPath, 'utf8');
-          if (stripToken && entry === 'bot.js' && srcPath.includes('config')) {
-             content = content.replace(/token:\s*["'][^"']*["']/g, 'token: ""');
+          // Only read/write as utf8 for bot.js config when stripToken; otherwise copy binary-safe
+          const isConfigBotJs = stripToken && entry === 'bot.js' && srcPath.includes('config');
+          if (isConfigBotJs) {
+            let content = fs.readFileSync(srcPath, 'utf8');
+            content = content.replace(/token:\s*["'][^"']*["']/g, 'token: ""');
+            content = content.replace(/"password":\s*"[^"]*"/g, '"password": ""');
+            fs.writeFileSync(destPath, content, 'utf8');
+          } else {
+            fs.copyFileSync(srcPath, destPath);
           }
-          fs.writeFileSync(destPath, content);
         }
       }
     };
-    copyRecursive(sourceDir, targetDir);
+    copyRecursive(sourceDir, stageDir);
 
     try {
-      execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${targetDir}\\*' -DestinationPath '${filePath}' -Force"`);
+      execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${stageDir}\\*' -DestinationPath '${filePath}' -Force"`);
       return { success: true, filePath };
     } catch (e) {
       return { success: false, error: e.message };
@@ -77,9 +81,49 @@ function setupBotIpc(baseDir) {
 
     try {
         execSync(`powershell -NoProfile -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${destDir}' -Force"`);
+
+        // Fix nested folder: if destDir has a single subfolder containing project.json, flatten it
+        const entries = fs.readdirSync(destDir, { withFileTypes: true });
+        if (entries.length === 1 && entries[0].isDirectory()) {
+          const innerDir = path.join(destDir, entries[0].name);
+          const innerProjectJson = path.join(innerDir, 'project.json');
+          if (fs.existsSync(innerProjectJson)) {
+            // Move all contents from innerDir up to destDir
+            for (const item of fs.readdirSync(innerDir)) {
+              fs.renameSync(path.join(innerDir, item), path.join(destDir, item));
+            }
+            fs.rmSync(innerDir, { recursive: true, force: true });
+          }
+        }
+
         if (!fs.existsSync(path.join(destDir, 'project.json'))) {
             fs.writeFileSync(path.join(destDir, 'project.json'), JSON.stringify({ name: finalFolder }, null, 2));
         }
+
+        // Verify icon file exists and is non-empty
+        const projPath = path.join(destDir, 'project.json');
+        if (fs.existsSync(projPath)) {
+          try {
+            const proj = JSON.parse(fs.readFileSync(projPath, 'utf8'));
+            if (proj.icon && proj.icon !== '🤖') {
+              const iconFullPath = path.join(destDir, proj.icon);
+              if (!fs.existsSync(iconFullPath)) {
+                console.warn(`[Import] Icon file missing: ${iconFullPath}`);
+                proj.icon = '🤖';
+              } else {
+                const stats = fs.statSync(iconFullPath);
+                if (stats.size === 0) {
+                  console.warn(`[Import] Icon file is empty (0 bytes): ${iconFullPath}`);
+                  proj.icon = '🤖';
+                }
+              }
+            }
+            fs.writeFileSync(projPath, JSON.stringify(proj, null, 2), 'utf8');
+          } catch (e) {
+            console.warn('[Import] Failed to verify icon:', e.message);
+          }
+        }
+
         return { success: true, folderName: finalFolder };
     } catch (e) {
         return { success: false, error: e.message };
@@ -135,13 +179,19 @@ function setupBotIpc(baseDir) {
         copyRecursive(baseBlueprint, targetDir);
       }
 
+      // Ensure per-bot Structures Vault folders exist
+      const structuresDir = path.join(targetDir, 'resources', 'structures');
+      fs.mkdirSync(path.join(structuresDir, 'commands'), { recursive: true });
+      fs.mkdirSync(path.join(structuresDir, 'events'), { recursive: true });
+
       let iconPath = null;
       if (iconBase64 && iconExt) {
         const uploadsDir = path.join(targetDir, 'public', 'assets');
         if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
         const cleanExt = iconExt.startsWith('.') ? iconExt : `.${iconExt}`;
         iconPath = `public/assets/icon_${Date.now()}${cleanExt}`;
-        fs.writeFileSync(path.join(targetDir, iconPath), Buffer.from(iconBase64, 'base64'));
+        const cleanBase64 = iconBase64.includes(',') ? iconBase64.split(',')[1] : iconBase64;
+        fs.writeFileSync(path.join(targetDir, iconPath), Buffer.from(cleanBase64, 'base64'));
       }
 
       const projectJson = {
@@ -225,6 +275,9 @@ function setupBotIpc(baseDir) {
           clientId: loaded.clientId || '',
           clientSecret: loaded.clientSecret || '',
           guildId: loaded.guildId || '',
+          botName: loaded.botName || '',
+          botDescription: loaded.botDescription || '',
+          syncDiscordProfile: Boolean(loaded.syncDiscordProfile),
           database: {
             enabled: Boolean(loaded.database?.enabled),
             type: loaded.database?.type || 'json',
@@ -234,6 +287,14 @@ function setupBotIpc(baseDir) {
             user: loaded.database?.user || '',
             password: loaded.database?.password || '',
             uri: loaded.database?.uri || ''
+          },
+          deploy: {
+            provider: loaded.deploy?.provider || 'Custom SFTP',
+            host: loaded.deploy?.host || '',
+            port: loaded.deploy?.port || 22,
+            username: loaded.deploy?.username || '',
+            password: loaded.deploy?.password || '',
+            remotePath: loaded.deploy?.remotePath || '/'
           }
         };
       }
@@ -258,6 +319,9 @@ function setupBotIpc(baseDir) {
         clientId: config.clientId !== undefined ? config.clientId : (existing.clientId || ''),
         clientSecret: config.clientSecret !== undefined ? config.clientSecret : (existing.clientSecret || ''),
         guildId: config.guildId !== undefined ? config.guildId : (existing.guildId || ''),
+        botName: config.botName !== undefined ? config.botName : (existing.botName || ''),
+        botDescription: config.botDescription !== undefined ? config.botDescription : (existing.botDescription || ''),
+        syncDiscordProfile: config.syncDiscordProfile !== undefined ? config.syncDiscordProfile : (existing.syncDiscordProfile || false),
         database: config.database !== undefined ? config.database : (existing.database || {
           enabled: false,
           type: 'json',
@@ -267,6 +331,14 @@ function setupBotIpc(baseDir) {
           user: '',
           password: '',
           uri: ''
+        }),
+        deploy: config.deploy !== undefined ? config.deploy : (existing.deploy || {
+          provider: 'Custom SFTP',
+          host: '',
+          port: 22,
+          username: '',
+          password: '',
+          remotePath: '/'
         })
       };
       const content = `module.exports = ${JSON.stringify(merged, null, 2)};\n`;
@@ -331,7 +403,8 @@ function setupBotIpc(baseDir) {
         const cleanExt = iconExt.startsWith('.') ? iconExt : `.${iconExt}`;
         iconPath = `public/assets/icon_${Date.now()}${cleanExt}`;
         fullSavedIconPath = path.join(targetDir, iconPath);
-        fs.writeFileSync(fullSavedIconPath, Buffer.from(iconBase64, 'base64'));
+        const cleanBase64 = iconBase64.includes(',') ? iconBase64.split(',')[1] : iconBase64;
+        fs.writeFileSync(fullSavedIconPath, Buffer.from(cleanBase64, 'base64'));
       }
 
       const updated = {
@@ -353,6 +426,23 @@ function setupBotIpc(baseDir) {
       return { success: false, error: e.message };
     }
   });
+  ipcMain.handle('get-bot-icon', async (event, folderName) => {
+    try {
+      const projPath = path.join(baseDir, 'Projects', folderName, 'project.json');
+      if (!fs.existsSync(projPath)) return { success: false, error: 'Project not found' };
+      const proj = JSON.parse(fs.readFileSync(projPath, 'utf8'));
+      if (!proj.icon || proj.icon === '🤖') return { success: true, icon: null };
+      const iconPath = path.join(baseDir, 'Projects', folderName, proj.icon);
+      if (!fs.existsSync(iconPath)) return { success: true, icon: null };
+      const buffer = fs.readFileSync(iconPath);
+      const ext = path.extname(iconPath).toLowerCase();
+      const mime = ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : ext === '.gif' ? 'image/gif' : ext === '.webp' ? 'image/webp' : 'application/octet-stream';
+      return { success: true, icon: `data:${mime};base64,${buffer.toString('base64')}` };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  });
+
   ipcMain.handle('update-bot-from-base', async (event, folderName) => {
     try {
       const baseDir = path.join(__dirname, '../../Base');
@@ -395,6 +485,158 @@ function setupBotIpc(baseDir) {
       return { success: true, logs };
     } catch (e) {
       console.error(e);
+      return { success: false, error: e.message };
+    }
+  });
+
+  // Fetch guilds / channels / roles via Discord REST API (works while bot is offline)
+  ipcMain.handle('discord:fetch-guild-data', async (event, { botId } = {}) => {
+    try {
+      if (!botId) return { success: false, error: 'No bot selected' };
+
+      // Resolve botId case-insensitively against folders in Projects/
+      let resolvedId = botId;
+      const projectsDir = path.join(baseDir, 'Projects');
+      if (!fs.existsSync(path.join(projectsDir, botId)) && fs.existsSync(projectsDir)) {
+        const match = fs.readdirSync(projectsDir, { withFileTypes: true })
+          .find((d) => d.isDirectory() && d.name.toLowerCase() === String(botId).toLowerCase());
+        if (match) resolvedId = match.name;
+      }
+
+      const cfgPath = path.join(projectsDir, resolvedId, 'config', 'bot.js');
+      if (!fs.existsSync(cfgPath)) return { success: false, error: `Bot config not found for "${botId}"` };
+
+      let token = '';
+      let cfg = {};
+      // Try requiring the config fresh (clear cache so edits are picked up)
+      try {
+        delete require.cache[require.resolve(cfgPath)];
+        cfg = require(cfgPath) || {};
+        token = (cfg && (cfg.token || cfg.TOKEN || cfg.botToken)) || '';
+      } catch (_) {}
+
+      // Fallback: regex-extract token from config/bot.js text
+      if (!token) {
+        const cfgText = fs.readFileSync(cfgPath, 'utf8');
+        const m = cfgText.match(/token\s*:\s*["']([^"']+)["']/) || cfgText.match(/(?:TOKEN|token)\s*=\s*["']([^"']+)["']/);
+        token = m ? m[1] : '';
+      }
+
+      // Fallback: .env in the bot folder or project root
+      if (!token) {
+        for (const envPath of [path.join(projectsDir, resolvedId, '.env'), path.join(baseDir, '.env')]) {
+          if (fs.existsSync(envPath)) {
+            const envText = fs.readFileSync(envPath, 'utf8');
+            const em = envText.match(/(?:DISCORD_TOKEN|BOT_TOKEN|TOKEN)\s*=\s*["']?([^"'\r\n]+)/);
+            if (em) { token = em[1].trim(); break; }
+          }
+        }
+      }
+
+      if (!token) return { success: false, error: 'Bot token missing in config/bot.js' };
+
+      // Strip stray quotes / whitespace around the token
+      token = String(token).trim().replace(/^["']+|["']+$/g, '').trim();
+      if (!token) return { success: false, error: 'Bot token is empty after cleanup' };
+
+      const https = require('https');
+      function discordGet(endpoint, botToken) {
+        return new Promise((resolve, reject) => {
+          const req = https.request({
+            hostname: 'discord.com',
+            path: `/api/v10${endpoint}`,
+            method: 'GET',
+            headers: {
+              'Authorization': `Bot ${String(botToken).trim()}`,
+              'User-Agent': 'DiscordBot (https://github.com, 1.0.0)',
+              'Accept': 'application/json'
+            }
+          }, (res) => {
+            let raw = '';
+            res.setEncoding('utf8');
+            res.on('data', (chunk) => { raw += chunk; });
+            res.on('end', () => {
+              if (res.statusCode < 200 || res.statusCode >= 300) {
+                return reject(new Error(`Discord API ${res.statusCode} on ${endpoint}: ${raw.slice(0, 200)}`));
+              }
+              if (!raw || !raw.trim()) {
+                return reject(new Error(`Discord API ${res.statusCode} returned empty body on ${endpoint}`));
+              }
+              try {
+                resolve(JSON.parse(raw));
+              } catch (e) {
+                reject(new Error(`Invalid JSON from Discord on ${endpoint}: ${raw.slice(0, 200)}`));
+              }
+            });
+          });
+          req.on('error', reject);
+          req.end();
+        });
+      }
+
+      const guilds = await discordGet('/users/@me/guilds', token);
+      const guildList = Array.isArray(guilds) ? guilds.slice() : [];
+
+      // Ensure the config's default guild is always present, even if the bot
+      // is not (or no longer) in the user's guild list.
+      const cfgGuildId = cfg && (cfg.guildId || cfg.guildID || cfg.GUILD_ID) ? String(cfg.guildId || cfg.guildID || cfg.GUILD_ID) : '';
+      if (cfgGuildId && !guildList.some((g) => String(g.id) === cfgGuildId)) {
+        guildList.push({ id: cfgGuildId, name: cfgGuildId });
+      }
+
+      const channelsByGuild = {};
+      const rolesByGuild = {};
+      // Fetch every guild's channels + roles concurrently for near-instant loads
+      const result = await Promise.all(guildList.map(async (g) => {
+        let channels = [];
+        let roles = [];
+        try {
+          const [ch, rl] = await Promise.all([
+            discordGet(`/guilds/${g.id}/channels`, token),
+            discordGet(`/guilds/${g.id}/roles`, token)
+          ]);
+          const parentName = {};
+          for (const c of ch) {
+            if (c.type === 4) parentName[c.id] = c.name;
+          }
+          channels = ch
+            .filter((c) => c.type !== 4) // drop category rows themselves
+            .map((c) => ({
+              id: c.id,
+              name: c.name,
+              type: c.type,
+              position: c.position || 0,
+              parentId: c.parent_id || '',
+              parentName: c.parent_id ? (parentName[c.parent_id] || '') : ''
+            }))
+            .sort((a, b) => {
+              const an = a.parentName || '';
+              const bn = b.parentName || '';
+              if (an !== bn) return an.localeCompare(bn);
+              return (a.position || 0) - (b.position || 0);
+            });
+          roles = rl
+            .map((r) => ({
+              id: r.id,
+              name: r.name === '@everyone' ? '@everyone' : r.name,
+              color: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : '',
+              position: r.position || 0,
+              everyone: r.name === '@everyone'
+            }))
+            .sort((a, b) => (b.position || 0) - (a.position || 0));
+        } catch (_) {}
+        channelsByGuild[g.id] = channels;
+        rolesByGuild[g.id] = roles;
+        return { id: g.id, name: g.name || g.id, channels, roles };
+      }));
+      return {
+        success: true,
+        defaultGuildId: cfgGuildId || (guildList[0] && guildList[0].id) || '',
+        guilds: result,
+        channelsByGuild,
+        rolesByGuild
+      };
+    } catch (e) {
       return { success: false, error: e.message };
     }
   });

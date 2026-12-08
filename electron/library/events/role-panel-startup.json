@@ -1,0 +1,46 @@
+{
+  "name": "role-panel",
+  "description": "Manage self-assignable roles and button panels",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "ready",
+      "label": "Bot Online / Startup",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "send_role_buttons",
+      "label": "Button Panel Container",
+      "data": {
+        "channelId": "1237386921186033746",
+        "title": "Self-Assignable Roles",
+        "message": "Click any button below to give yourself or remove a role!",
+        "color": "#2b82d9"
+      },
+      "summary": "channelId: 1237386921186033746 | title: Self-Assignable Roles | message: Click a"
+    },
+    {
+      "type": "ui_button",
+      "label": "Button (Dropdown Container)",
+      "data": {
+        "label": "Announcements",
+        "style": "Secondary",
+        "emoji": "🔔"
+      },
+      "summary": "label: Announcements | style: Secondary | emoji: 🔔"
+    },
+    {
+      "type": "toggle_role",
+      "label": "Toggle Role (Add if Missing, Remove if Has)",
+      "data": {
+        "roleId": "1257042868590350467",
+        "addMsg": "Added {role} to yourself!",
+        "removeMsg": "Removed {role} from yourself!"
+      },
+      "summary": "roleId: 1257042868590350467 | addMsg: Added {role} to yourself! | removeMsg: Rem"
+    }
+  ]
+}

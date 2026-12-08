@@ -3,6 +3,28 @@ const path = require('path');
 const fs = require('fs');
 
 function setupCommandsIpc(baseDir) {
+  function slugify(name) {
+    return String(name || 'item').toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/^_+|_+$/g, '') || 'item';
+  }
+
+  // Remove owned/<slug>.json mirror files that no longer match a saved command
+  function pruneOwned(cmdArray) {
+    try {
+      const ownedDir = path.join(baseDir, 'electron', 'library', 'owned');
+      if (!fs.existsSync(ownedDir)) return;
+      const keep = new Set();
+      for (const c of cmdArray || []) {
+        if (!c || typeof c !== 'object') continue;
+        if (c.libraryId) keep.add(String(c.libraryId));
+        if (c.name) keep.add(slugify(c.name));
+      }
+      for (const file of fs.readdirSync(ownedDir)) {
+        if (!file.toLowerCase().endsWith('.json')) continue;
+        const s = file.replace(/\.json$/i, '');
+        if (!keep.has(s)) { try { fs.unlinkSync(path.join(ownedDir, file)); } catch (_) {} }
+      }
+    } catch (_) {}
+  }
   ipcMain.handle('get-action-definitions', async () => {
     try {
       const actionsPath = path.join(baseDir, 'Base', 'resources', 'blueprints', 'actions.js');
@@ -33,7 +55,29 @@ function setupCommandsIpc(baseDir) {
       const cmdArray = Array.isArray(commands) ? commands : Object.values(commands || {});
       const dataDir = path.join(baseDir, 'Projects', folderName, 'data');
       if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-      fs.writeFileSync(path.join(dataDir, 'commands.json'), JSON.stringify(cmdArray, null, 2));
+      const dataFile = path.join(dataDir, 'commands.json');
+
+      // Preserve libraryId across edits: if an incoming command lost its
+      // libraryId but a stored command with the same slug had one, carry it over.
+      let prevBySlug = {};
+      if (fs.existsSync(dataFile)) {
+        try {
+          const prev = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+          const list = Array.isArray(prev) ? prev : Object.values(prev || {});
+          for (const d of list) {
+            if (d && d.libraryId) prevBySlug[slugify(d.name)] = d.libraryId;
+          }
+        } catch (_) {}
+      }
+      for (const c of cmdArray) {
+        if (c && !c.libraryId) {
+          const s = slugify(c.name);
+          if (prevBySlug[s]) c.libraryId = prevBySlug[s];
+        }
+      }
+
+      fs.writeFileSync(dataFile, JSON.stringify(cmdArray, null, 2));
+      pruneOwned(cmdArray);
 
       // Compile commands to standalone JS files
       const compilerPath = path.join(baseDir, 'Base', 'resources', 'blueprints', 'compiler.js');
@@ -91,6 +135,18 @@ function setupCommandsIpc(baseDir) {
       const parsed = JSON.parse(fs.readFileSync(filePaths[0], 'utf8'));
       if (!parsed || !Array.isArray(parsed.actions)) throw new Error('Invalid blueprint format');
       return { success: true, command: parsed };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  });
+
+  ipcMain.handle('preview-command-code', async (event, cmdObj) => {
+    try {
+      const compilerPath = path.join(baseDir, 'Base', 'resources', 'blueprints', 'compiler.js');
+      delete require.cache[require.resolve(compilerPath)];
+      const { compileCommandToJS } = require(compilerPath);
+      const code = compileCommandToJS(cmdObj || {});
+      return { success: true, code };
     } catch (e) {
       return { success: false, error: e.message };
     }

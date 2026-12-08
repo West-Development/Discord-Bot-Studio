@@ -74,8 +74,29 @@ function setupProcessIpc(baseDir, mainWindow) {
 
       child.stderr.on('data', (data) => {
         const win = getTargetWindow(mainWindow);
+        const text = data.toString();
+        // Detect structured Studio error tags and forward them as decoded cards
+        const lines = text.split(/\r?\n/);
+        for (const line of lines) {
+          const tagIdx = line.indexOf('[STUDIO_ERR]');
+          if (tagIdx === -1) continue;
+          const jsonStr = line.slice(tagIdx + '[STUDIO_ERR]'.length).trim();
+          try {
+            const parsed = JSON.parse(jsonStr);
+            if (win && win.webContents) {
+              win.webContents.send('bot-error', { folderName, error: parsed });
+            }
+          } catch (_) {
+            if (win && win.webContents) {
+              win.webContents.send('bot-error', {
+                folderName,
+                error: { type: 'Command', sourceName: 'unknown', actionIndex: null, actionLabel: '', code: '', message: jsonStr || 'Unknown error', stack: '' }
+              });
+            }
+          }
+        }
         if (win && win.webContents) {
-          win.webContents.send('bot-log', { folderName, type: 'stderr', data: data.toString() });
+          win.webContents.send('bot-log', { folderName, type: 'stderr', data: text });
         }
       });
 

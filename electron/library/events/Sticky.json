@@ -1,0 +1,28 @@
+{
+  "name": "sticky-message",
+  "description": "Manage sticky messages in the server",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "messageCreate",
+      "label": "Message Sent",
+      "data": {
+        "contains": ""
+      },
+      "summary": ""
+    },
+    {
+      "type": "sticky_message",
+      "label": "Sticky Message",
+      "data": {
+        "channelId": "1237386921186033746",
+        "title": "**Sticky Message**",
+        "": "",
+        "message": "testing sticky message"
+      },
+      "summary": "channelId: 1237386921186033746 | title: **Sticky Message** | message: testing st"
+    }
+  ]
+}

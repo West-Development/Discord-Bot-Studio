@@ -1,0 +1,87 @@
+{
+  "id": "welcome-leave_events",
+  "slug": "welcome-leave",
+  "name": "Welcome-leave",
+  "description": "Logs goodbye messages for members leaving the server",
+  "kind": "event",
+  "category": "events",
+  "tags": [
+    "Developer"
+  ],
+  "actions": [
+    {
+      "type": "guildMemberRemove",
+      "label": "Member Leaves Server",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "guild_check",
+      "label": "Server / Guild Check (Stop If Not Server)",
+      "data": {
+        "guildIds": ""
+      },
+      "summary": "guildIds:"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "channelId: | color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Goodbye",
+        "": "",
+        "url": ""
+      },
+      "summary": "title: Goodbye"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "{target} We Are Sorry To See You Go",
+        "": "",
+        "ephemeral": false
+      },
+      "summary": "message: {target} We Are Sorry To See You Go"
+    },
+    {
+      "type": "embed_banner",
+      "label": "Embed Banner (Bottom Large Image)",
+      "data": {
+        "image": ""
+      },
+      "summary": "image: "
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "": "",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": false
+      },
+      "summary": ""
+    }
+  ],
+  "owned": true,
+  "libraryId": "welcome-leave"
+}

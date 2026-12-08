@@ -17,9 +17,12 @@
     document.body.prepend(bar);
 
     const ipc = window.ipcRenderer || require('electron').ipcRenderer;
-    document.getElementById('tb-min').onclick = () => ipc.send('win-minimize');
-    document.getElementById('tb-max').onclick = () => ipc.send('win-maximize');
-    document.getElementById('tb-close').onclick = () => ipc.send('win-close');
+    const tbMin = document.getElementById('tb-min');
+    const tbMax = document.getElementById('tb-max');
+    const tbClose = document.getElementById('tb-close');
+    if (tbMin) tbMin.addEventListener('click', (e) => { e.stopPropagation(); ipc.send('win-minimize'); });
+    if (tbMax) tbMax.addEventListener('click', (e) => { e.stopPropagation(); ipc.send('win-maximize'); });
+    if (tbClose) tbClose.addEventListener('click', (e) => { e.stopPropagation(); ipc.send('win-close'); });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mountTitleBar);
@@ -150,7 +153,7 @@ document.addEventListener('click', (e) => {
   });
   document.querySelectorAll('.tab-btn, .nav-item').forEach(el => {
     el.classList.remove('active');
-    el.style.background = '#212429';
+    el.style.background = '#222224';
     el.style.color = '#94a3b8';
     el.style.borderTop = 'none';
     el.style.borderBottom = '2px solid transparent';
@@ -165,19 +168,23 @@ document.addEventListener('click', (e) => {
   const navBtns = document.querySelectorAll(`.tab-btn[data-tab="${tabId}"], .nav-item[data-tab="${tabId}"]`);
   navBtns.forEach(el => {
     el.classList.add('active');
-    el.style.background = '#181a1d';
+    el.style.background = '#1b1b1d';
     el.style.color = '#ffffff';
     el.style.borderTop = 'none';
-    el.style.borderBottom = '2px solid #2b82d9';
+    el.style.borderBottom = '2px solid #71717a';
   });
 
   if ((tabId === 'settings' || tabId === 'database') && window.loadBotSettings) {
     window.loadBotSettings();
   }
+
+  if (tabId === 'settings' && window.loadDeploy) {
+    window.loadDeploy();
+  }
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelector('.nav-item[data-tab="commands"]')?.click();
+  document.querySelector('.nav-item[data-tab="console"]')?.click();
 });
 
 

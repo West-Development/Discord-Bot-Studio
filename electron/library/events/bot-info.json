@@ -1,0 +1,24 @@
+{
+  "name": "bot-info",
+  "description": "Displays information about the bot in its description (About Me) section of the bot's profile.",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "ready",
+      "label": "Bot Online / Startup",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "set_bot_description",
+      "label": "Set / Override Bot Description (About Me)",
+      "data": {
+        "description": "Watching over {bot.users} Members",
+        "": ""
+      },
+      "summary": "description: Watching over {bot.users} Members"
+    }
+  ]
+}

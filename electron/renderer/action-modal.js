@@ -49,7 +49,7 @@
     { tag: '{role}', desc: 'Mentions/pings the selected or affected role' },
     { tag: '{role.name}', desc: 'Plain text name of the selected or affected role' },
     { tag: '{role.id}', desc: 'Discord Role ID of the selected or affected role' },
-    { tag: '{role.color}', desc: 'Hex color code of the role (e.g. #2b82d9)' },
+    { tag: '{role.color}', desc: 'Hex color code of the role (e.g. #46464f)' },
     { tag: '{role.position}', desc: 'Hierarchy position number of the role' },
     { tag: '{role.members}', desc: 'Number of members who currently have this role' },
     { tag: '{role.mentionable}', desc: 'Whether anyone can @mention this role (Yes/No)' },
@@ -278,6 +278,339 @@
     });
 
     container.innerHTML = html;
+    enhancePickers();
+  }
+
+  function scopeGuildIds() {
+    const state = getAppState();
+    const mode = activeModalMode;
+    const obj = mode === 'event' ? state.events[state.selectedEvent] : state.commands[state.selectedCommand];
+    const actions = (obj && obj.actions) || [];
+    for (const a of actions) {
+      if (a.type === 'guild_check' && a.data && a.data.guildIds) {
+        return String(a.data.guildIds).split(',').map((s) => s.trim()).filter(Boolean);
+      }
+    }
+    return [];
+  }
+
+  window.discordGuildCache = window.discordGuildCache || {};
+  let activePickers = [];
+
+  function currentBotId() {
+    return (window.appState && window.appState.currentBot) || document.getElementById('bot-selector')?.value || null;
+  }
+
+  function guildsNow() {
+    const c = window.discordGuildCache[currentBotId()];
+    return (c && c.guilds) || null;
+  }
+
+  async function fetchGuildData(botId) {
+    const res = await window.ipcRenderer.invoke('discord:fetch-guild-data', { botId });
+    if (res && res.success) {
+      window.discordGuildCache[botId] = {
+        guilds: res.guilds || [],
+        channelsByGuild: res.channelsByGuild || {},
+        rolesByGuild: res.rolesByGuild || {},
+        defaultGuildId: res.defaultGuildId || '',
+        ts: Date.now()
+      };
+    }
+    return window.discordGuildCache[botId] || null;
+  }
+
+  async function ensurePickerData(botId) {
+    botId = botId || currentBotId();
+    const hit = window.discordGuildCache[botId];
+    if (hit && hit.guilds) return hit;
+    return fetchGuildData(botId);
+  }
+
+  // Silent background pre-fetch (used on bot open / token save)
+  window.prefetchDiscordGuildData = function (botId) {
+    botId = botId || currentBotId();
+    if (!botId) return Promise.resolve(null);
+    const hit = window.discordGuildCache[botId];
+    if (hit && hit.guilds) return Promise.resolve(hit);
+    return fetchGuildData(botId).catch(() => null);
+  };
+
+  function findEntity(guilds, kind, id) {
+    if (!id || !guilds) return null;
+    for (const g of guilds) {
+      if (kind === 'channel') {
+        const c = (g.channels || []).find((x) => String(x.id) === String(id));
+        if (c) return { id: c.id, name: c.name, color: '' };
+      } else if (kind === 'role') {
+        const r = (g.roles || []).find((x) => String(x.id) === String(id));
+        if (r) return { id: r.id, name: r.name, color: r.color || '' };
+      } else if (String(g.id) === String(id)) {
+        return { id: g.id, name: g.name, color: '' };
+      }
+    }
+    return null;
+  }
+
+  function friendlyFor(kind, ent) {
+    if (!ent) return '';
+    if (kind === 'channel') return `#${ent.name}`;
+    if (kind === 'role') return `@${ent.name}`;
+    return ent.name;
+  }
+
+  function enhancePickers() {
+    const container = document.getElementById('action-dynamic-fields');
+    if (!container) return;
+    activePickers = [];
+    container.querySelectorAll('input[type="text"]').forEach((input) => {
+      const fieldId = input.id.replace('act-f-', '');
+      const isChannel = /channel|category|thread|forum/i.test(fieldId) && !/name/i.test(fieldId);
+      const isRole = /role/i.test(fieldId) && !/name/i.test(fieldId);
+      const isGuild = /guild|server/i.test(fieldId) && !/name/i.test(fieldId) && !isChannel && !isRole;
+      if (!isChannel && !isRole && !isGuild) return;
+      if (input.dataset.pickerReady) { activePickers.push(input); return; }
+      input.dataset.pickerReady = '1';
+      const kind = isChannel ? 'channel' : (isRole ? 'role' : 'guild');
+      input.dataset.kind = kind;
+      activePickers.push(input);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'picker-wrap';
+      input.parentNode.insertBefore(wrap, input);
+
+      let roleDot = null;
+      if (kind === 'role') {
+        const roleWrap = document.createElement('div');
+        roleWrap.className = 'discord-role-input-wrap';
+        roleWrap.appendChild(input);
+        roleDot = document.createElement('span');
+        roleDot.className = 'role-textbox-dot';
+        roleDot.style.display = 'none';
+        roleWrap.appendChild(roleDot);
+        wrap.appendChild(roleWrap);
+      } else {
+        wrap.appendChild(input);
+      }
+
+      const browse = document.createElement('button');
+      browse.type = 'button';
+      browse.className = 'picker-browse';
+      browse.textContent = 'Browse';
+      wrap.appendChild(browse);
+
+      const refresh = document.createElement('button');
+      refresh.type = 'button';
+      refresh.className = 'picker-refresh';
+      refresh.textContent = '↻';
+      refresh.title = 'Refresh channels / roles from Discord';
+      wrap.appendChild(refresh);
+
+      const box = document.createElement('div');
+      box.className = 'picker-box';
+      box.style.display = 'none';
+      wrap.appendChild(box);
+
+      const guildLock = document.createElement('div');
+      guildLock.className = 'picker-guild-lock';
+      guildLock.style.display = 'none';
+      const guildSel = document.createElement('select');
+      guildSel.className = 'picker-guild';
+      const search = document.createElement('input');
+      search.type = 'text';
+      search.className = 'picker-search';
+      search.placeholder = kind === 'channel' ? 'Search channel...' : (kind === 'role' ? 'Search role...' : 'Search server...');
+      const list = document.createElement('div');
+      list.className = 'picker-list';
+      box.appendChild(guildLock);
+      box.appendChild(guildSel);
+      box.appendChild(search);
+      box.appendChild(list);
+
+      let cache = null;
+      const scoped = kind === 'guild' ? [] : scopeGuildIds();
+
+      const setRoleDot = (hex) => {
+        if (kind !== 'role') return;
+        if (hex) {
+          input.classList.add('has-role-dot');
+          if (input.parentNode) input.parentNode.classList.add('has-role-dot');
+          if (roleDot) { roleDot.style.background = hex; roleDot.style.display = 'block'; }
+        } else {
+          input.classList.remove('has-role-dot');
+          if (input.parentNode) input.parentNode.classList.remove('has-role-dot');
+          if (roleDot) roleDot.style.display = 'none';
+        }
+      };
+
+      const applyDisplay = (ent) => {
+        if (ent) {
+          input.dataset.realId = String(ent.id);
+          input.value = friendlyFor(kind, ent);
+          if (kind === 'role') {
+            const hex = ent.color || '#99aab5';
+            input.style.color = hex;
+            input.style.paddingLeft = '28px';
+            setRoleDot(hex);
+          } else {
+            input.style.color = '';
+          }
+        } else {
+          delete input.dataset.realId;
+          input.style.color = '';
+          input.style.paddingLeft = '';
+          setRoleDot(null);
+        }
+      };
+
+      const resolveInput = () => {
+        const raw = (input.value || '').trim();
+        const ent = findEntity(guildsNow(), kind, raw) || findEntity(cache, kind, raw);
+        if (ent) applyDisplay(ent);
+        else { delete input.dataset.realId; input.style.color = ''; input.style.paddingLeft = ''; setRoleDot(null); }
+      };
+
+      const onFocus = () => {
+        if (input.dataset.realId) input.value = input.dataset.realId;
+        input.style.color = '';
+        input.style.paddingLeft = '';
+        setRoleDot(null);
+      };
+      const onInput = () => {
+        if (input.dataset.programmatic) return;
+        delete input.dataset.realId;
+        input.style.color = '';
+        input.style.paddingLeft = '';
+        setRoleDot(null);
+      };
+      const onBlur = () => { resolveInput(); };
+      input.addEventListener('focus', onFocus);
+      input.addEventListener('input', onInput);
+      input.addEventListener('blur', onBlur);
+
+      const close = () => {
+        box.style.display = 'none';
+        list.innerHTML = '';
+        input.style.display = '';
+        browse.textContent = 'Browse';
+      };
+
+      const choose = (ent) => {
+        input.dataset.programmatic = '1';
+        input.dataset.realId = String(ent.id);
+        input.value = String(ent.id);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        delete input.dataset.programmatic;
+        applyDisplay(ent);
+        close();
+      };
+
+      const renderList = () => {
+        const q = search.value.toLowerCase();
+        if (kind === 'guild') {
+          const guilds = (cache || []).filter((g) => String(g.name || '').toLowerCase().includes(q) || String(g.id).includes(q));
+          list.innerHTML = guilds.map((g) => `<div class="picker-item" data-id="${g.id}"><span class="picker-server">▣</span><span class="picker-item-main">${g.name}<span class="picker-item-sub">${g.id}</span></span></div>`).join('') || '<div class="picker-empty">No matches</div>';
+        } else {
+          const g = (cache || []).find((x) => String(x.id) === String(guildSel.value)) || (cache || [])[0];
+          if (!g) { list.innerHTML = '<div class="picker-empty">No data</div>'; return; }
+          if (kind === 'channel') {
+            const chans = (g.channels || []).filter((c) => String(c.name || '').toLowerCase().includes(q));
+            const groups = {};
+            for (const c of chans) {
+              const key = c.parentName || 'No Category';
+              (groups[key] = groups[key] || []).push(c);
+            }
+            let html = '';
+            for (const key of Object.keys(groups)) {
+              html += `<div class="picker-group">${key}</div>`;
+              html += groups[key].map((c) => `<div class="picker-item" data-id="${c.id}"><span class="picker-hash">#</span>${c.name}</div>`).join('');
+            }
+            list.innerHTML = html || '<div class="picker-empty">No matches</div>';
+          } else {
+            const roles = (g.roles || []).filter((r) => String(r.name || '').toLowerCase().includes(q));
+            list.innerHTML = roles.map((r) => `<div class="picker-item" data-id="${r.id}">${r.color ? `<span class="picker-dot" style="background:${r.color}"></span>` : ''}<span class="picker-at">@</span>${r.name}</div>`).join('') || '<div class="picker-empty">No matches</div>';
+          }
+        }
+        list.querySelectorAll('.picker-item').forEach((el) => {
+          el.onclick = () => {
+            const ent = findEntity(cache, kind, el.getAttribute('data-id'));
+            if (ent) choose(ent);
+          };
+        });
+      };
+
+      const open = async () => {
+        input.style.display = 'none';
+        setRoleDot(null);
+        box.style.display = 'block';
+        browse.textContent = 'Cancel';
+        search.value = '';
+        list.innerHTML = '<div class="picker-empty">Loading from Discord...</div>';
+        try {
+          if (!cache) {
+            const data = await ensurePickerData();
+            let guilds = data.guilds || [];
+            if (kind !== 'guild' && scoped.length) {
+              guilds = guilds.filter((g) => scoped.includes(String(g.id)));
+              guildSel.style.display = 'none';
+              guildLock.style.display = 'block';
+              guildLock.textContent = guilds.length === 1 ? `Locked to ${guilds[0].name}` : `${guilds.length} allowed server(s) from Server Check`;
+            } else if (kind !== 'guild') {
+              guildSel.style.display = '';
+              guildLock.style.display = 'none';
+              guildSel.innerHTML = guilds.map((g) => `<option value="${g.id}">${g.name}</option>`).join('') || '<option value="">No servers</option>';
+              const preferred = (data.defaultGuildId && guilds.some((g) => String(g.id) === String(data.defaultGuildId)) ? data.defaultGuildId : '')
+                || (guilds[0] && guilds[0].id);
+              if (preferred) guildSel.value = String(preferred);
+            } else {
+              guildSel.style.display = 'none';
+              guildLock.style.display = 'none';
+            }
+            cache = guilds;
+            if (!input.dataset.realId) {
+              const ent = findEntity(guildsNow(), kind, (input.value || '').trim());
+              if (ent) applyDisplay(ent);
+            }
+          }
+          renderList();
+        } catch (err) {
+          list.innerHTML = `<div class="picker-empty picker-error">${(err && err.message) || 'Failed'}</div>`;
+        }
+      };
+
+      browse.onclick = () => { if (box.style.display === 'none') open(); else close(); };
+      refresh.onclick = async () => {
+        const bid = currentBotId();
+        if (bid) delete window.discordGuildCache[bid];
+        cache = null;
+        if (box.style.display === 'block') await open();
+        else await ensurePickerData(bid);
+      };
+      guildSel.onchange = renderList;
+      search.oninput = renderList;
+    });
+
+    // Resolve friendly names for any pre-filled raw IDs once data is available
+    ensurePickerData().then(() => {
+      activePickers.forEach((inp) => {
+        if (inp.dataset.realId || document.activeElement === inp) return;
+        const ent = findEntity(guildsNow(), inp.dataset.kind, (inp.value || '').trim());
+        if (ent) {
+          inp.dataset.realId = String(ent.id);
+          inp.value = friendlyFor(inp.dataset.kind, ent);
+          if (inp.dataset.kind === 'role') {
+            const hex = ent.color || '#99aab5';
+            inp.style.color = hex;
+            inp.style.paddingLeft = '28px';
+            inp.classList.add('has-role-dot');
+            if (inp.parentNode) inp.parentNode.classList.add('has-role-dot');
+            const dot = inp.parentNode.querySelector && inp.parentNode.querySelector('.role-textbox-dot');
+            if (dot) { dot.style.background = hex; dot.style.display = 'block'; }
+          }
+        }
+      });
+    }).catch(() => {});
   }
 
   function getFormData() {
@@ -286,13 +619,15 @@
     if (!container) return data;
 
     container.querySelectorAll('input, textarea, select').forEach((input) => {
+      if (!input.id || !input.id.startsWith('act-f-')) return;
       const fieldId = input.id.replace('act-f-', '');
       if (input.type === 'checkbox') {
         data[fieldId] = input.checked;
       } else if (input.type === 'number') {
         data[fieldId] = parseFloat(input.value) || 0;
       } else {
-        data[fieldId] = input.value;
+        const realId = input.dataset && input.dataset.realId;
+        data[fieldId] = realId ? realId : input.value;
       }
     });
     return data;
@@ -311,6 +646,7 @@
   window.openActionModal = async function (actionIdx = -1, mode = 'command') {
     const state = getAppState();
     activeModalMode = mode;
+    if (window.prefetchDiscordGuildData) window.prefetchDiscordGuildData(currentBotId());
     const targetIdx = mode === 'event' ? state.selectedEvent : state.selectedCommand;
     if (targetIdx === null || targetIdx === undefined || targetIdx < 0) return;
 
@@ -429,6 +765,32 @@
             categories[cat].push(item);
           });
 
+          const categoryColors = {
+            'Triggers': '#60a5fa',
+            'Event Triggers': '#60a5fa',
+            'Interaction Triggers': '#60a5fa',
+            'Arguments': '#22d3ee',
+            'Messaging': '#fbbf24',
+            'Interactive UI': '#34d399',
+            'Permissions & Roles': '#c084fc',
+            'Moderation & Security': '#f87171',
+            'Auto-Mod & Messages': '#fb923c',
+            'Tickets & Channels': '#2dd4bf',
+            'Voice & Audio': '#818cf8',
+            'Database & Variables': '#f472b6',
+            'Logic & Math': '#a3e635',
+            'Bot & System': '#facc15',
+            'Giveaways': '#fb7185',
+            'Levels / XP': '#a78bfa',
+            'Reminders': '#6ee7b7',
+            'Invites': '#fb7185',
+            'Threads': '#a78bfa',
+            'Forums': '#6ee7b7',
+            'Stage': '#fb7185',
+            'Members': '#6ee7b7',
+            'General': '#94a3b8',
+          };
+
           Object.keys(categories).forEach((cat) => {
             const filtered = categories[cat].filter(
               (i) =>
@@ -437,16 +799,18 @@
             );
             if (filtered.length === 0) return;
 
+            const catColor = categoryColors[cat] || '#94a3b8';
             const catHeader = document.createElement('div');
             catHeader.className = 'dropdown-category';
             catHeader.textContent = cat;
+            catHeader.style.cssText = `border-left:3px solid ${catColor};color:${catColor};background:#18181b;`;
             listBox.appendChild(catHeader);
 
             filtered.forEach((item) => {
               const opt = document.createElement('div');
               const isCurr = (typeInput?.value || selectedType) === item.id;
               opt.className = 'dropdown-option' + (isCurr ? ' active' : '');
-              opt.style.cssText = 'padding:8px 10px;cursor:pointer;border-radius:5px;margin:2px 4px;display:block;';
+              opt.style.cssText = `padding:8px 10px;cursor:pointer;border-radius:5px;margin:2px 4px;display:block;border-left:3px solid ${catColor};${isCurr ? `background:#44444d;color:#ffffff;` : ''}`;
               opt.innerHTML = `<div style="font-size:13px;font-weight:600;">${item.name}</div><div style="font-size:11px;opacity:0.7;margin-top:2px;">${item.description || ''}</div>`;
               opt.onclick = (ev) => {
                 ev.stopPropagation();
@@ -512,10 +876,10 @@ if (!Array.isArray(targetObj.actions)) targetObj.actions = [];
             data: {
               channelId: '',
               content: '',
-              color: '#2b82d9',
+              color: '#46464f',
               ephemeral: false
             },
-            summary: 'color: #2b82d9'
+            summary: 'color: #46464f'
           },
           {
             type: 'embed_author',
@@ -579,4 +943,139 @@ if (typeof window.renderActionList === 'function') window.renderActionList();
 }
 };
 }
+// ===== { Placeholder Autocomplete Dropdown (global within #action-modal) =====
+  const PH_SUGGESTIONS = [
+    '{author}', '{author.id}', '{author.name}', '{author.avatar}',
+    '{target}', '{target.id}', '{target.name}',
+    '{server.name}', '{server.members}',
+    '{bot.servers}', '{bot.users}',
+    '{channel}', '{channel.id}',
+    '{temp.field_1}', '{temp.field_2}',
+    '{panel.title}', '{panel.description}', '{panel.field_1}', '{panel.field_2}',
+    '{api.', '{webhook.', '{server_var.', '{user_var.'
+  ];
+
+  (function setupPlaceholderAutocomplete() {
+    let menu = null;
+    let activeIndex = -1;
+    let currentItems = [];
+    let currentField = null;
+    let currentStart = -1;
+
+    function ensureMenu() {
+      if (menu) return menu;
+      menu = document.createElement('div');
+      menu.id = 'ph-autocomplete-menu';
+      menu.style.cssText = 'display:none;position:fixed;z-index:1000000;background:#1b1b1d;border:1px solid #35353a;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,0.6);max-height:240px;overflow-y:auto;min-width:200px;padding:4px;';
+      document.body.appendChild(menu);
+      return menu;
+    }
+
+    function hideMenu() {
+      if (menu) menu.style.display = 'none';
+      activeIndex = -1;
+      currentItems = [];
+      currentField = null;
+      currentStart = -1;
+    }
+
+    function getCaretToken(field) {
+      const pos = field.selectionStart;
+      const before = field.value.slice(0, pos);
+      const braceIdx = before.lastIndexOf('{');
+      if (braceIdx === -1) return null;
+      const partial = before.slice(braceIdx + 1);
+      if (partial.includes('}') || partial.includes('\n')) return null;
+      return { start: braceIdx, partial };
+    }
+
+    function renderMenu(items) {
+      currentItems = items;
+      activeIndex = items.length ? 0 : -1;
+      if (!items.length) { hideMenu(); return; }
+      menu.innerHTML = '';
+      items.forEach((tag, i) => {
+        const row = document.createElement('div');
+        row.className = 'ph-ac-row';
+        row.textContent = tag;
+        row.style.cssText = 'padding:6px 10px;border-radius:4px;font-size:12px;font-family:Consolas,monospace;color:#ececef;cursor:pointer;white-space:nowrap;';
+        if (i === activeIndex) row.style.background = '#3f3f45';
+        row.onmouseenter = () => { activeIndex = i; highlight(); };
+        row.onmousedown = (e) => { e.preventDefault(); choose(i); };
+        menu.appendChild(row);
+      });
+      menu.style.display = 'block';
+    }
+
+    function highlight() {
+      if (!menu) return;
+      Array.from(menu.children).forEach((c, i) => {
+        c.style.background = i === activeIndex ? '#3f3f45' : 'transparent';
+      });
+    }
+
+    function positionMenu(field) {
+      const rect = field.getBoundingClientRect();
+      menu.style.left = rect.left + 'px';
+      menu.style.top = (rect.bottom + 4) + 'px';
+    }
+
+    function choose(i) {
+      if (!currentField || i < 0 || i >= currentItems.length) return;
+      const tag = currentItems[i];
+      const field = currentField;
+      const start = currentStart;
+      const pos = field.selectionStart;
+      const val = field.value;
+      const insertion = tag + ' ';
+      field.value = val.slice(0, start) + insertion + val.slice(pos);
+      const newPos = start + insertion.length;
+      field.focus();
+      field.setSelectionRange(newPos, newPos);
+      hideMenu();
+    }
+
+    function onInput(e) {
+      const field = e.target;
+      if (!field || (field.tagName !== 'INPUT' && field.tagName !== 'TEXTAREA')) return;
+      const token = getCaretToken(field);
+      if (!token) { hideMenu(); return; }
+      const needle = '{' + token.partial;
+      const items = PH_SUGGESTIONS.filter((tag) => tag.startsWith(needle) || needle.startsWith(tag));
+      if (!items.length) { hideMenu(); return; }
+      currentField = field;
+      currentStart = token.start;
+      ensureMenu();
+      renderMenu(items);
+      positionMenu(field);
+    }
+
+    function onKeydown(e) {
+      if (!menu || menu.style.display === 'none') return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % currentItems.length;
+        highlight();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length;
+        highlight();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        choose(activeIndex);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        hideMenu();
+      }
+    }
+
+    const modalEl = document.getElementById('action-modal');
+    if (modalEl) {
+      modalEl.addEventListener('input', onInput, true);
+      modalEl.addEventListener('keydown', onKeydown, true);
+    }
+    document.addEventListener('click', (e) => {
+      if (menu && menu.style.display !== 'none' && !menu.contains(e.target)) hideMenu();
+    });
+  })();
 })();

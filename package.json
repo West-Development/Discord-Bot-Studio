@@ -1,9 +1,10 @@
 {
   "name": "discord-bot-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Visual Electron-based Discord Bot Builder powered by discord.js v14",
   "author": "WestDevs",
   "license": "Apache-2.0",
+  "updateRepo": "WestDevs/Discord-Bot-Studio",
   "main": "electron/main.js",
   "keywords": [
     "discord",
@@ -14,42 +15,47 @@
   ],
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable zip",
+    "dist": "electron-builder --win nsis",
+    "build": "electron-builder --win nsis",
     "copy": "copy \"dist\\win-unpacked\\Discord Bot Studio.exe\" \"Discord Bot Studio Portable.exe\""
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "discord.js": "^14.28.1",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "mongodb": "^7.9.1",
+    "mysql2": "^3.26.1",
+    "peerjs": "^1.5.5",
+    "pg": "^8.23.1",
+    "ssh2-sftp-client": "^13.0.1"
   },
   "devDependencies": {
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.westdevs.discordbotstudio",
+    "npmRebuild": false,
+    "appId": "com.westdevelopment.discordbotstudio",
     "productName": "Discord Bot Studio",
     "asar": false,
-    "afterPack": "scripts/afterPack.js",
     "directories": {
       "output": "dist"
     },
     "files": [
       "electron/**/*",
       "Base/**/*",
-      ".github/**/*",
       "package.json",
-      "package-lock.json",
-      "source.json",
-      "LICENSE",
-      "!**/*.map"
+      "!Projects/**/*",
+      "!app-settings.json"
     ],
     "win": {
       "icon": "electron/icon.png",
-      "target": [
-        "portable",
-        "zip"
-      ]
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true
     }
   }
 }

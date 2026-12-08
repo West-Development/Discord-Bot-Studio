@@ -1,0 +1,192 @@
+{
+  "name": "global-unban",
+  "description": "Globally unban a user across all connected Discord servers",
+  "type": "command",
+  "category": "commands",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "role_permission",
+      "label": "Role Permission",
+      "data": {
+        "roleIds": "",
+        "errorMsg": "Permission Denied you need {role} to use this command",
+        "": ""
+      },
+      "summary": "roleIds: | errorMsg: Permission Denied you need {role} to us"
+    },
+    {
+      "type": "slash_command",
+      "label": "Slash Command",
+      "data": {
+        "triggerName": "global-unban",
+        "description": "Globally unban a user across all connected Discord servers"
+      },
+      "summary": "triggerName: global-unban | description: Globally unban a user across all connec"
+    },
+    {
+      "type": "user_argument",
+      "label": "User Argument",
+      "data": {
+        "optionName": "user_id",
+        "description": "",
+        "required": true
+      },
+      "summary": "optionName: user_id | required: true"
+    },
+    {
+      "type": "text_argument",
+      "label": "Text Argument",
+      "data": {
+        "optionName": "reason",
+        "description": "Reason for global unban",
+        "required": true,
+        "choices": ""
+      },
+      "summary": "optionName: reason | description: Reason for global unban | required: true"
+    },
+    {
+      "type": "send_dm",
+      "label": "Direct Message (DM) User",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Global Unban Notice",
+        "url": ""
+      },
+      "summary": "title: Global Unban Notice"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "You have been globally unbanned across our Discord servers by {author}.",
+        "": "",
+        "ephemeral": false
+      },
+      "summary": "message: You have been globally unbanned across our Discord servers by {author}."
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "**Reason:**",
+        "": "",
+        "value": "{reason}",
+        "inline": false
+      },
+      "summary": "name: **Reason:** | value: {reason}"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Unbanned From",
+        "value": "{server}",
+        "inline": false
+      },
+      "summary": "name: Unbanned From | value: {server}"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    },
+    {
+      "type": "global_unban",
+      "label": "Global / Multi-Server Unban",
+      "data": {
+        "userId": "",
+        "guildIds": "",
+        "reason": "",
+        "": ""
+      },
+      "summary": "guildId"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Global Ban",
+        "url": ""
+      },
+      "summary": "title: Global Ban"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "{target} has been globally unbanned across **{affected_servers}** server(s) by {author}.",
+        "ephemeral": false
+      },
+      "summary": "message: {target} has been globally unbanned across **{affected_servers}** serve"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Reason",
+        "value": "{reason}",
+        "inline": false
+      },
+      "summary": "name: Reason | value: {reason}"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    }
+  ]
+}

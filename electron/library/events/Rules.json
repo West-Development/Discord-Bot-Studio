@@ -1,0 +1,56 @@
+{
+  "name": "Rules",
+  "description": "Displays the server's rules in a dedicated channel",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "ready",
+      "label": "Bot Online / Startup",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false,
+        "skipIfExists": true
+      },
+      "summary": "channelId: | color: #2b2d31 | skipIfExists: true"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Rules",
+        "": "",
+        "url": ""
+      },
+      "summary": "title: Rules"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "",
+        "": "",
+        "ephemeral": false
+      },
+      "summary": "message:"
+    },
+    {
+      "type": "embed_banner",
+      "label": "Embed Banner (Bottom Large Image)",
+      "data": {
+        "image": ""
+      },
+      "summary": "image:"
+    }
+  ]
+}

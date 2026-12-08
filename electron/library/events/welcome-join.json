@@ -1,0 +1,81 @@
+{
+  "name": "Welcome-join",
+  "description": "Logs welcome messages for new members",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "guildMemberAdd",
+      "label": "Member Joins Server",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "guild_check",
+      "label": "Server / Guild Check (Stop If Not Server)",
+      "data": {
+        "guildIds": ""
+      },
+      "summary": "guildIds:"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "channelId: | color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Welcome",
+        "": "",
+        "url": ""
+      },
+      "summary": "title: Welcome"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message / Embed Body",
+      "data": {
+        "message": "{target} Glad You Joined Us",
+        "": "",
+        "ephemeral": false
+      },
+      "summary": "message: {target} Glad You Joined Us"
+    },
+    {
+      "type": "embed_banner",
+      "label": "Embed Banner (Bottom Large Image)",
+      "data": {
+        "image": ""
+      },
+      "summary": "image:"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "": "",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": false
+      },
+      "summary": ""
+    }
+  ]
+}

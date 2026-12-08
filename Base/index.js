@@ -21,15 +21,84 @@ const client = new Client({
 const slashCommands = new Map();
 const prefixCommands = [];
 
+// ===== Studio error interception: emit structured [STUDIO_ERR] tags to stderr =====
+function __emitStudioErr(obj) {
+  try {
+    process.stderr.write('[STUDIO_ERR] ' + JSON.stringify(obj) + '\n');
+  } catch (_) {}
+}
+function __errCode(err) {
+  try {
+    return String((err && (err.code ?? err.rawError?.code)) ?? '');
+  } catch (_) {
+    return '';
+  }
+}
+process.on('uncaughtException', (err) => {
+  __emitStudioErr({
+    type: 'Command',
+    sourceName: 'uncaughtException',
+    actionIndex: null,
+    actionLabel: '',
+    code: __errCode(err),
+    message: String((err && (err.message || err)) || 'Unknown error'),
+    stack: String((err && err.stack) || '').split('\n').slice(0, 6).join('\n')
+  });
+});
+process.on('unhandledRejection', (reason) => {
+  const err = reason && reason.stack ? reason : new Error(String(reason));
+  __emitStudioErr({
+    type: 'Command',
+    sourceName: 'unhandledRejection',
+    actionIndex: null,
+    actionLabel: '',
+    code: __errCode(reason),
+    message: String((err && err.message) || reason || 'Unknown rejection'),
+    stack: String((err && err.stack) || '').split('\n').slice(0, 6).join('\n')
+  });
+});
+client.on('error', (err) => {
+  __emitStudioErr({
+    type: 'Gateway',
+    sourceName: 'client',
+    actionIndex: null,
+    actionLabel: '',
+    code: __errCode(err),
+    message: String((err && (err.message || err)) || 'Gateway error'),
+    stack: String((err && err.stack) || '').split('\n').slice(0, 6).join('\n')
+  });
+});
+
 client.once('clientReady', async () => {
   console.log(`Logged in as ${client.user.tag}!`);
+
+  // Sync Bot Profile (Name, Description) from config/bot.js only when syncDiscordProfile is ON
+  try {
+    if (config.syncDiscordProfile === true) {
+      if (config.botName && config.botName !== client.user.username) {
+        await client.user.setUsername(config.botName)
+          .then(() => console.log(`[Profile] Synced bot username to "${config.botName}"`))
+          .catch(() => null);
+      }
+      if (config.botDescription) {
+        await client.application?.fetch().catch(() => null);
+        await client.application?.edit({ description: String(config.botDescription).slice(0, 400) })
+          .then(() => console.log('[Profile] Synced bot description'))
+          .catch(() => null);
+      }
+    }
+  } catch (err) {
+    console.warn('[Profile] Failed to sync profile from config:', err.message);
+  }
 
   // Sync Bot Profile (Name, Description, Avatar) ONLY when changed + rename managed bot role
   try {
     const crypto = require('crypto');
     const projFile = path.join(__dirname, 'project.json');
-    const cacheFile = path.join(__dirname, 'data', '.profile-cache.json');
+    const dataDir = path.join(__dirname, 'data');
+    const cacheFile = path.join(dataDir, '.profile-cache.json');
     let lastSynced = {};
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
     if (fs.existsSync(cacheFile)) {
       try { lastSynced = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch (_) {}
     }
@@ -52,14 +121,20 @@ client.once('clientReady', async () => {
       // 2. Only update avatar if the image file hash actually changed
       if (proj.icon && proj.icon !== '🤖') {
         const iconFullPath = path.join(__dirname, proj.icon);
+        console.log(`[Profile] Checking avatar at: ${iconFullPath}`);
         if (fs.existsSync(iconFullPath)) {
           const imgHash = crypto.createHash('sha256').update(fs.readFileSync(iconFullPath)).digest('hex');
           if (imgHash !== lastSynced.avatarHash) {
+            console.log(`[Profile] Avatar hash changed, updating...`);
             const ok = await client.user.setAvatar(iconFullPath)
               .then(() => { console.log(`[Profile] Updated bot avatar from ${proj.icon}`); return true; })
               .catch((e) => { console.warn(`[Profile] Could not update bot avatar: ${e.message}`); return false; });
             if (ok) { lastSynced.avatarHash = imgHash; cacheDirty = true; }
+          } else {
+            console.log(`[Profile] Avatar unchanged (hash matches)`);
           }
+        } else {
+          console.warn(`[Profile] Avatar file not found at ${iconFullPath}. proj.icon="${proj.icon}", __dirname="${__dirname}"`);
         }
       }
 
@@ -175,6 +250,14 @@ client.on('interactionCreate', async (interaction) => {
 
   // Handle Role Dropdown Menus (dbm_role_select)
   if (interaction.isStringSelectMenu()) {
+    // Ticket / custom dropdown menus (dbm_dp_menu_*)
+    if (interaction.customId.startsWith('dbm_dp_menu')) {
+      const val = interaction.values?.[0];
+      const fn = client.__dropdownMenus && (client.__dropdownMenus.get(val) || (val ? client.__dropdownMenus.get(`dbm_dp_opt_${val}`) : null));
+      if (fn) await fn(interaction).catch(() => null);
+      client.emit('dbmDropdownSelect', interaction);
+      return;
+    }
     if (interaction.customId === 'dbm_role_select' && interaction.member) {
       const added = [];
       const removed = [];
@@ -198,6 +281,24 @@ client.on('interactionCreate', async (interaction) => {
     }
     client.emit('dbmDropdownSelect', interaction);
     return;
+  }
+
+  // Handle Custom Modal Form Submissions
+  if (interaction.isModalSubmit() && client.__customModals) {
+    let handler = client.__customModals.get(interaction.customId);
+    if (!handler) {
+      for (const [key, fn] of client.__customModals) {
+        if (key === '*' || interaction.customId.includes(key)) {
+          handler = fn;
+          break;
+        }
+      }
+    }
+    if (handler) {
+      await handler(interaction);
+      client.emit('dbmModalSubmit', interaction);
+      return;
+    }
   }
 
   if (!interaction.isChatInputCommand()) return;
@@ -351,6 +452,15 @@ async function verifyDatabaseConnection() {
     }
   } catch (err) {
     console.error(`[Database Error] Failed to connect to ${dbType.toUpperCase()}: ${err.message}`);
+    __emitStudioErr({
+      type: 'Database',
+      sourceName: 'database',
+      actionIndex: null,
+      actionLabel: '',
+      code: __errCode(err),
+      message: `Failed to connect to ${dbType.toUpperCase()}: ${err.message}`,
+      stack: String(err.stack || '').split('\n').slice(0, 6).join('\n')
+    });
   }
 }
 
@@ -415,7 +525,18 @@ process.stdin.on('data', async (chunk) => {
             else if (c.data) slashCommands.set(c.data.name, c);
           }
         }
-        const rest = new REST({ version: '10' }).setToken(config.token);
+    const rest = new REST({ version: '10' }).setToken(config.token);
+    rest.on('rateLimited', (info) => {
+      __emitStudioErr({
+        type: 'REST',
+        sourceName: 'rest',
+        actionIndex: null,
+        actionLabel: '',
+        code: 'rateLimited',
+        message: 'Rate limited by Discord: ' + JSON.stringify(info),
+        stack: ''
+      });
+    });
         const body = Array.from(slashCommands.values()).map((c) => (typeof c.data.toJSON === 'function' ? c.data.toJSON() : c.data));
         const guilds = await client.guilds.fetch();
         for (const [gid] of guilds) {

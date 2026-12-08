@@ -1,0 +1,160 @@
+{
+  "name": "remove-role",
+  "description": "Removes a selected role from a target user via slash command and sends a confirmation embed plus a DM notification.",
+  "type": "command",
+  "category": "commands",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "role_permission",
+      "label": "Role Permission",
+      "data": {
+        "roleIds": "",
+        "errorMsg": "Permission Denied you need {role} to use this command",
+        "": ""
+      },
+      "summary": "roleIds: | errorMsg: Permission Denied you need {role} to us"
+    },
+    {
+      "type": "slash_command",
+      "label": "Slash Command",
+      "data": {
+        "triggerName": "removerole",
+        "description": ""
+      },
+      "summary": "triggerName: removerole"
+    },
+    {
+      "type": "user_argument",
+      "label": "User Argument",
+      "data": {
+        "optionName": "",
+        "description": "",
+        "required": true
+      },
+      "summary": "required: true"
+    },
+    {
+      "type": "role_argument",
+      "label": "Role Argument",
+      "data": {
+        "optionName": "",
+        "description": "",
+        "required": true
+      },
+      "summary": "required: true"
+    },
+    {
+      "type": "remove_role",
+      "label": "Remove Role",
+      "data": {
+        "roleId": ""
+      },
+      "summary": ""
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "{target}",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "content: {target} | color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Remove Role",
+        "url": ""
+      },
+      "summary": "title: Remove Role"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "{author} Has removed {role} from {target}.",
+        "ephemeral": false
+      },
+      "summary": "message: {author} Has removed {role} from {target}."
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "": "",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": false
+      },
+      "summary": ""
+    },
+    {
+      "type": "send_dm",
+      "label": "Direct Message (DM) User",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "{target}",
+        "": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "content: {target} | color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Role Removed",
+        "": "",
+        "url": ""
+      },
+      "summary": "title: Role Removed"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "{author} Has removed **{role.name}** from you.",
+        "": "",
+        "ephemeral": false
+      },
+      "summary": "message: {author} Has removed **{role.name}** from you."
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "": "",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    }
+  ]
+}

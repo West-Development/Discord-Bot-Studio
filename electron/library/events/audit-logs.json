@@ -1,0 +1,119 @@
+{
+  "name": "audit-logs",
+  "description": "Logs message deletion events in the server",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "userMessageDelete",
+      "label": "Human / User Message Deleted (Ignores Bots)",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "guild_check",
+      "label": "Server / Guild Check (Stop If Not Server)",
+      "data": {
+        "guildIds": ""
+      },
+      "summary": "guildIds:"
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "": "",
+        "color": "#ef4444",
+        "ephemeral": false,
+        "skipIfExists": false
+      },
+      "summary": "channelId: | color: #ef4444"
+    },
+    {
+      "type": "embed_author",
+      "label": "Embed Author (Top-Left Logo & Name)",
+      "data": {
+        "name": "{author.name}",
+        "": "",
+        "iconUrl": "{author.avatar}",
+        "url": ""
+      },
+      "summary": "name: {author.name} | iconUrl: {author.avatar}"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Message Deleted",
+        "": "",
+        "url": ""
+      },
+      "summary": "title: Message Deleted"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "Author",
+        "": "",
+        "value": "{author}",
+        "inline": true
+      },
+      "summary": "name: Author | value: {author} | inline: true"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "channel",
+        "": "",
+        "value": "{channel}",
+        "inline": true
+      },
+      "summary": "name: channel | value: {channel} | inline: true"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "message.content",
+        "": "",
+        "value": "{message.content}",
+        "inline": true
+      },
+      "summary": "name: message.content | value: {message.content} | inline: true"
+    },
+    {
+      "type": "embed_field",
+      "label": "Embed Section / Field",
+      "data": {
+        "name": "message.attachments",
+        "": "",
+        "value": "{message.attachments}",
+        "inline": true
+      },
+      "summary": "name: message.attachments | value: {message.attachments} | inline: true"
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "Message ID: {message.id}",
+        "": "",
+        "iconUrl": ""
+      },
+      "summary": "text: Message ID: {message.id}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    }
+  ]
+}

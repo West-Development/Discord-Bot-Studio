@@ -1,6 +1,138 @@
 // Removed duplicate ipcRenderer declaration
 
 let isRunning = false;
+let studioErrors = [];
+let consoleFilter = 'all';
+
+const ERROR_DIAGNOSTICS = {
+  '50013': 'Your bot\'s role is below the target role or lacks Manage Roles / Send Messages permission.',
+  '50101': 'A provided action is not allowed (e.g. a required argument is missing).',
+  '50035': 'Invalid Form Body — a field value is invalid or too long for Discord.',
+  '10062': 'Unknown Interaction — the reply took longer than 3 seconds or the interaction was already replied to.',
+  '10003': 'Unknown Channel — the channel was deleted or the ID is wrong.',
+  '10004': 'Unknown Guild — the server ID is invalid or the bot was removed from it.',
+  '10011': 'Unknown Role — the role was deleted or the ID is wrong.',
+  '10060': 'Unknown Integration — the integration was removed.',
+  '20028': 'Endpoint is temporarily too slow — Discord is rate limiting this route.',
+  '40005': 'Request entity too large — the payload exceeds Discord\'s size limit.',
+  '40041': 'Stickers cannot send files.',
+  '50001': 'Missing Access — the bot lacks access to that resource.',
+  '50024': 'This channel cannot send messages (permissions or channel type).',
+  '50028': 'Invalid OAuth2 access token.',
+  '50045': 'File exceeds the 10MB upload limit.',
+  '50046': 'Invalid image/attachment file.',
+  '50083': 'Message is too old to delete (older than 14 days).',
+  '50095': 'Invalid role name.',
+  '50096': 'Invalid role color.',
+  '50097': 'Role name is too long.',
+  '50101': 'A required action parameter is missing.',
+  '50102': 'A provided emoji is invalid.',
+  '50109': 'A message can only be pinned to a guild channel.',
+  '50110': 'The action is not allowed on this message.',
+  '50111': 'Invalid message size.',
+  '50121': 'Invalid file upload.',
+  '50138': 'Invalid file size.',
+  '160001': 'Invalid message activity type.',
+  '170001': 'Invalid file type.'
+};
+const CODE_DIAGNOSTICS = {
+  'DISALLOWEDINTENTS': 'Privileged Gateway Intents are not enabled — turn on the required Intents in the Discord Developer Portal.',
+  'TOKENINVALID': 'The bot token is invalid or expired — update it in config/bot.js.',
+  'USEDISALLOWEDINTENTS': 'Privileged Gateway Intents are not enabled — turn on the required Intents in the Discord Developer Portal.',
+  'RATELIMITED': 'Discord rate-limited a request — the bot is sending actions too quickly.'
+};
+
+function decodeStudioError(err) {
+  const code = String((err && err.code) || '');
+  const msg = String((err && err.message) || '');
+  let diag = '';
+  if (ERROR_DIAGNOSTICS[code]) diag = ERROR_DIAGNOSTICS[code];
+  else {
+    const upper = (code + ' ' + msg).toUpperCase();
+    for (const key of Object.keys(CODE_DIAGNOSTICS)) {
+      if (upper.includes(key)) { diag = CODE_DIAGNOSTICS[key]; break; }
+    }
+  }
+  if (!diag) {
+    if (/permission|missing access|50013/i.test(msg)) diag = 'A permission is missing — check the bot role hierarchy and channel permissions.';
+    else if (/timeout|three seconds|3 seconds|interaction/i.test(msg)) diag = 'An interaction failed — reply within 3 seconds or defer the reply.';
+    else diag = 'An unexpected error occurred while running this action.';
+  }
+  return diag;
+}
+
+function renderErrorCards() {
+  const wrap = document.getElementById('console-error-cards');
+  if (!wrap) return;
+  const list = consoleFilter === 'errors' ? studioErrors : (consoleFilter === 'warnings' ? studioErrors.filter((e) => e.warn) : studioErrors);
+  wrap.innerHTML = '';
+  list.slice().reverse().forEach((entry) => {
+    const err = entry.error || {};
+    const card = document.createElement('div');
+    card.className = 'studio-error-card' + (entry.warn ? ' warn' : '');
+    const type = err.type || 'Command';
+    const code = err.code || '';
+    const locParts = [];
+    if (err.sourceName) locParts.push(`${type}: ${err.sourceName}`);
+    if (err.actionIndex !== null && err.actionIndex !== undefined && err.actionLabel) locParts.push(`#${Number(err.actionIndex) + 1} ${err.actionLabel}`);
+    const diag = decodeStudioError(err);
+    card.innerHTML = `
+      <div class="studio-error-head">
+        <span class="studio-error-type">${escapeHtml(type)}</span>
+        ${code ? `<span class="studio-error-code">${escapeHtml(code)}</span>` : ''}
+        <span class="studio-error-loc">${escapeHtml(locParts.join(' → '))}</span>
+      </div>
+      <div class="studio-error-diag">${escapeHtml(diag)}</div>
+      <div class="studio-error-msg">${escapeHtml(err.message || '')}</div>
+      ${err.stack ? `<div class="studio-error-stack">${escapeHtml(err.stack)}</div>` : ''}
+      ${err.actionIndex !== null && err.actionIndex !== undefined ? '<button type="button" class="studio-error-jump">Jump to Action →</button>' : ''}
+    `;
+    const jump = card.querySelector('.studio-error-jump');
+    if (jump) jump.onclick = () => window.jumpToStudioAction(err);
+    wrap.appendChild(card);
+  });
+  updateErrorCount();
+}
+
+function updateErrorCount() {
+  const badge = document.getElementById('console-error-count');
+  if (badge) badge.textContent = String(studioErrors.filter((e) => !e.warn).length);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+window.jumpToStudioAction = function (err) {
+  const state = window.appState || {};
+  const type = String(err.type || 'Command').toLowerCase();
+  const isEvent = type === 'event';
+  const name = err.sourceName;
+  const list = isEvent ? state.events : state.commands;
+  if (!Array.isArray(list)) return;
+  let idx = list.findIndex((x) => x && (x.name === name || String(x.name) === String(name)));
+  if (idx < 0) idx = 0;
+  if (idx < 0) return;
+  const tab = isEvent ? 'events' : 'commands';
+  document.querySelector(`.nav-item[data-tab="${tab}"]`)?.click();
+  if (isEvent) {
+    if (window.openEventEditor) window.openEventEditor(idx);
+  } else if (window.openCommandEditor) {
+    window.openCommandEditor(idx);
+  }
+  const aIdx = err.actionIndex;
+  if (aIdx !== null && aIdx !== undefined) {
+    const tbody = document.getElementById(isEvent ? 'event-action-list-body' : 'action-list-body');
+    const row = tbody && tbody.querySelector(`tr[data-aidx="${aIdx}"]`);
+    if (row) {
+      row.classList.add('action-row-error');
+      row.scrollIntoView({ block: 'center' });
+    }
+    if (typeof window.openActionModal === 'function') {
+      setTimeout(() => window.openActionModal(aIdx, isEvent ? 'event' : 'command'), 60);
+    }
+  }
+};
 
 function setRunningUI(running) {
   const toggleBtn = document.getElementById('toggle-bot-btn');
@@ -122,6 +254,29 @@ document.addEventListener('DOMContentLoaded', () => {
       appendConsoleLine(data, color);
     }
   });
+
+  ipcRenderer.on('bot-error', (event, { folderName, error }) => {
+    if (folderName !== window.appState.currentBot) return;
+    const warn = String((error && error.type) || '').toUpperCase() === 'REST';
+    studioErrors.push({ error, warn });
+    if (studioErrors.length > 100) studioErrors.shift();
+    renderErrorCards();
+    appendConsoleLine(`[STUDIO_ERR] ${(error && error.type) || ''} ${(error && error.sourceName) || ''} ${(error && error.code) || ''}`.trim() + '\n', '#f87171');
+  });
+
+  document.querySelectorAll('[data-console-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      consoleFilter = btn.getAttribute('data-console-filter') || 'all';
+      document.querySelectorAll('[data-console-filter]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderErrorCards();
+    });
+  });
+  document.getElementById('console-clear-errors')?.addEventListener('click', () => {
+    studioErrors = [];
+    renderErrorCards();
+  });
+  renderErrorCards();
 
   ipcRenderer.on('bot-stopped', (event, { folderName, code }) => {
     if (folderName === window.appState.currentBot) {

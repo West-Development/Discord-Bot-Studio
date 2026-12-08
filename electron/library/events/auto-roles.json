@@ -1,0 +1,24 @@
+{
+  "name": "auto-roles",
+  "description": "Assigns roles to new members automatically when they join the server",
+  "type": "event",
+  "category": "events",
+  "tag": "Developer",
+  "actions": [
+    {
+      "type": "guildMemberAdd",
+      "label": "Member Joins Server",
+      "data": {},
+      "summary": ""
+    },
+    {
+      "type": "add_role",
+      "label": "Add Role",
+      "data": {
+        "roleId": "",
+        "guildId": ""
+      },
+      "summary": "roleId: | guildId: "
+    }
+  ]
+}
