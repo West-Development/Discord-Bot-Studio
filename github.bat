@@ -27,11 +27,16 @@ git rm -f --cached electron/app-settings.json >nul 2>&1
 git rm -rf --cached electron/library/owned >nul 2>&1
 git rm -f --cached verify.js >nul 2>&1
 
+set "MSG="
+set /p "MSG=Enter commit message (press Enter for default): "
+if "%MSG%"=="" set "MSG=Updated Discord Bot Studio source code"
+
+echo.
 echo Staging all changes...
 git add -A
 
-echo Committing...
-git commit -m "Update Discord Bot Studio"
+echo Committing with message: "%MSG%"...
+git commit -m "%MSG%"
 
 echo Pushing to origin/main...
 git push -u origin main --force
