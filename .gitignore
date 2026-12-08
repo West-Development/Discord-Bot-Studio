@@ -5,3 +5,7 @@ dist/
 .env
 Base/.env
 *.log
+app-settings.json
+electron/app-settings.json
+electron/library/owned/
+verify.js
